@@ -94,8 +94,11 @@ omp(oh-my-pi) 한국어 언어팩 프로젝트. 그릴링 완료 (2026-10-16). �
   - 용어: provider = **제공자**(공급자 금지). 슬래시 메뉴와 설정 패널 표기가 같아야 한다. 설정 패널 Memory 탭은 **메모리**(기억 금지). 그 밖의 용어집은 D9.
   - 정리 결과: 제공자 47곳·em-dash 30곳(ko-data 21)·합쇼체 6곳·연결어미 쉼표 1곳·번역투 4종 수정. 잔여 패턴 스캔 0건, `bun test` 51개 통과.
 
-- **D16. 설정 패널 제거** (사용자 결정, 2026-11-30). omp 19.x에서 pi-tui 컴포넌트 API가 반응형 `@oh-my-pi/pi-tui`로 교체되면서 `@oh-my-pi/pi-tui/overlays/settings-selector`·`settings-defs`가 사라짐. 설정 화면은 `coding-agent/ui/overlays/settings/settings.tsx`(JSX 노드)로 이동. omp 로더는 동적 import 경로도 검사하므로 D11 패널 하나 때문에 확장 전체가 로드되지 않았음.
-  - 노드는 호스트가 직접 그리므로 D11의 렌더 경계 라인 번역이 성립하지 않음. 레지스트리 정의를 런타임에 덮어쓰는 방식은 공식 API가 아니라 기각. D11 패널·`ko-data`·`line-translate`를 제거하고 `/ko settings`는 영문 `/settings` 안내로 축소.
+- **D16. 설정 화면: 레지스트리 문구 교체** (사용자 결정, 2026-11-30). omp 19.x에서 pi-tui 컴포넌트 API가 반응형 `@oh-my-pi/pi-tui`로 교체되면서 `@oh-my-pi/pi-tui/overlays/settings-selector`·`settings-defs`가 사라짐. 설정 화면은 `coding-agent/ui/overlays/settings/settings.tsx`(JSX 노드)로 이동. omp 로더는 확장 모듈의 `@oh-my-pi/*` 리터럴 경로를 미리 검사하므로 D11 패널 하나 때문에 확장 전체가 로드되지 않았음.
+  - 노드는 호스트가 직접 그리므로 D11의 렌더 경계 라인 번역은 성립하지 않음. 패널 재구현(B안)은 탭·검색·값 편집까지 따라가야 해 기각.
+  - 채택: 화면은 열 때마다 `createSettingsHost()` → `getAllSettingDefs()`로 레지스트리 정의의 `ui` 객체를 참조하므로, 그 `label`·`description`·옵션 `label`/`description`을 메모리에서 한국어로 교체(원문 백업, `/ko off`에 복원). `ui.group`은 섹션 정렬 키라 유지. 공식 API는 아니지만 레지스트리 서브패스 자체는 extensions.md에 문서화돼 있음.
+  - 격리: omp는 `@oh-my-pi/*`를 리터럴 import로만 해석함(런타임 문자열 import는 "Cannot find package"로 실측 실패). 그래서 리터럴 import를 별도 진입점 `src/settings-extension.ts`에 두고 레지스트리 `all`을 `Symbol.for` 전역으로 넘김. 진입점마다 모듈 사본이 따로 생겨 모듈 변수로는 공유되지 않음(실측).
+  - 검증: RPC 모드 `/ko status` → 설정 문구 1594개. 프로브 확장으로 `createSettingsHost` + `getAllSettingDefs` 결과의 `symbolPreset` 행이 `심볼 프리셋` / 옵션 `유니코드(unicode)`로 나오는 것 확인.
 
 ## 그릴링 종료 (2026-10-16)
 

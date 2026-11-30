@@ -11,19 +11,21 @@
  *   factory contract) and translates each item's `description`,
  *   `nativeDetail`, and `state` fields;
  * - sets the working message to "생각 중…";
- * - registers `/ko` (toggle / on / off / status / reload; default ON).
- *   `/ko settings` points to the built-in English `/settings`: omp 19 moved
- *   that screen to reactive pi-tui nodes, which an extension can no longer
- *   reuse or translate (see DECISIONS.md D16).
+ * - registers `/ko` (toggle / on / off / status / reload; default ON);
+ * - shows `/settings` rows (labels, descriptions, option labels) in Korean by
+ *   swapping the registry definitions' `ui` strings in memory
+ *   (`./ko/settings-registry`, DECISIONS.md D16). Tabs, section names and
+ *   footer hints are drawn by the host and stay English.
  *
  * Command names, model ids, MCP/SSH/LSP and other executable identifiers are
  * never touched. Translated text annotates command/feature keywords as
  * `한국어(english)` (e.g. "설정(settings) 메뉴 열기") so the original command
  * stays recognizable for typing.
  */
-import { readFile, realpath } from "node:fs/promises";
+import { readdir, readFile, realpath } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { applyPatches, loadRegistrySettings, planPatches, type Patch, type SettingsTranslations } from "./ko/settings-registry";
 import { createTranslator, type TranslationTable, type Translator } from "./translate";
 
 // ---------------------------------------------------------------------------
@@ -84,6 +86,11 @@ let enabled = true; // D3: language pack defaults to ON.
 /** UI contexts we already hooked, so repeated session_start stays idempotent. */
 const registeredUis = new WeakSet<object>();
 
+/** Planned `/settings` string swaps; null until the registry has been read. */
+let settingsPatches: Patch[] | null = null;
+/** Why the registry could not be read, for `/ko status`. */
+let settingsError = "";
+
 function activeTranslator(): Translator | null {
   return enabled ? translator : null;
 }
@@ -115,6 +122,74 @@ async function readTranslationsRaw(): Promise<string> {
     }
   }
   throw lastError instanceof Error ? lastError : new Error("translations.json not found");
+}
+
+// ---------------------------------------------------------------------------
+// Settings translation data (src/ko-data/*.json)
+// ---------------------------------------------------------------------------
+
+/**
+ * Merge every `ko-data/*.json` file (one per settings tab) into one id-keyed
+ * table. Keys starting with `_` are comments. Missing or broken files are
+ * skipped; their settings stay English.
+ */
+async function loadSettingsData(): Promise<SettingsTranslations> {
+  const selfPath = fileURLToPath(import.meta.url);
+  const dirs = [dirname(selfPath)];
+  try {
+    const realSelf = await realpath(selfPath);
+    if (realSelf !== selfPath) dirs.push(dirname(realSelf));
+  } catch {
+    // realpath unavailable — keep the direct candidate only.
+  }
+
+  for (const dir of dirs) {
+    try {
+      const dataDir = join(dir, "ko-data");
+      const data: SettingsTranslations = {};
+      for (const file of await readdir(dataDir)) {
+        if (!file.endsWith(".json")) continue;
+        try {
+          const parsed = JSON.parse(await readFile(join(dataDir, file), "utf8")) as Record<string, unknown>;
+          for (const [key, value] of Object.entries(parsed)) {
+            if (key.startsWith("_") || !value || typeof value !== "object") continue;
+            data[key] = value as SettingsTranslations[string];
+          }
+        } catch {
+          // A broken file never blocks the others.
+        }
+      }
+      if (Object.keys(data).length > 0) return data;
+    } catch {
+      // Try the next candidate directory.
+    }
+  }
+  return {};
+}
+
+/**
+ * (Re)plan the `/settings` swaps from disk and apply the current on/off
+ * state. The previous swaps are reverted first so a reload never stacks.
+ */
+async function reloadSettingsPatches(): Promise<void> {
+  if (settingsPatches) applyPatches(settingsPatches, false);
+  settingsPatches = null;
+  const settings = loadRegistrySettings();
+  if (typeof settings === "string") {
+    settingsError = settings;
+    return;
+  }
+  settingsError = "";
+  settingsPatches = planPatches(settings, await loadSettingsData());
+  applyPatches(settingsPatches, enabled);
+}
+
+function applySettingsPatches(on: boolean): void {
+  if (settingsPatches) applyPatches(settingsPatches, on);
+}
+
+function settingsStatusText(): string {
+  return settingsPatches ? `설정 문구 ${settingsPatches.length}개` : `설정 번역 사용 불가 (${settingsError})`;
 }
 
 async function loadTranslator(): Promise<Translator | null> {
@@ -256,6 +331,7 @@ export default function ompI18nKo(pi: ExtensionPiLike): void {
   pi.on("session_start", async (_event, ctx) => {
     try {
       if (!translator) await reloadTranslator();
+      if (!settingsPatches) await reloadSettingsPatches();
       registerProvider(ctx);
       if (enabled) applyWorkingMessage(ctx, true);
     } catch {
@@ -272,33 +348,34 @@ export default function ompI18nKo(pi: ExtensionPiLike): void {
         if (arg === "on") {
           enabled = true;
           applyWorkingMessage(ctx, true);
+          applySettingsPatches(true);
           notifyOn(ctx, "한국어 UI: 켜짐 (다음 메뉴 렌더부터 적용)");
           return;
         }
         if (arg === "off") {
           enabled = false;
           applyWorkingMessage(ctx, false);
+          applySettingsPatches(false);
           notifyOn(ctx, "한국어 UI: 꺼짐 (영어 원문 표시)");
           return;
         }
         if (arg === "status") {
           const size = translator?.size ?? 0;
+          const settingsText = settingsStatusText();
           notifyOn(
             ctx,
             size > 0
-              ? `한국어 UI: ${enabled ? "켜짐" : "꺼짐"} · 번역 ${size}개 · 번역 기준 omp v18.11.1`
+              ? `한국어 UI: ${enabled ? "켜짐" : "꺼짐"} · 번역 ${size}개 · ${settingsText} · 번역 기준 omp v18.11.1`
               : "한국어 UI: 번역 테이블 없음 (translations.json 로드 실패)",
           );
           return;
         }
         if (arg === "reload") {
           const loaded = await reloadTranslator();
-          if (!loaded) notifyOn(ctx, "번역 테이블 다시 로드 실패 (이전 번역 유지)", "warning");
-          else notifyOn(ctx, `번역 테이블 다시 로드됨 (${loaded.size}개)`);
-          return;
-        }
-        if (arg === "settings") {
-          notifyOn(ctx, "한국어 설정 패널은 omp 19부터 지원되지 않음 → /settings(영문) 사용", "info");
+          await reloadSettingsPatches();
+          const settingsText = settingsStatusText();
+          if (!loaded) notifyOn(ctx, `번역 테이블 다시 로드 실패 (이전 번역 유지) · ${settingsText}`, "warning");
+          else notifyOn(ctx, `번역 테이블 다시 로드됨 (${loaded.size}개) · ${settingsText}`);
           return;
         }
         if (arg && arg !== "toggle") {
@@ -308,6 +385,7 @@ export default function ompI18nKo(pi: ExtensionPiLike): void {
 
         enabled = !enabled;
         applyWorkingMessage(ctx, enabled);
+        applySettingsPatches(enabled);
         notifyOn(ctx, `한국어 UI: ${enabled ? "켜짐" : "꺼짐"}`);
       } catch (error) {
         notifyOn(ctx, `omp-i18n-ko 오류: ${String(error)}`, "error");

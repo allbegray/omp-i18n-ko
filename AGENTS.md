@@ -16,11 +16,13 @@ lint·typecheck·빌드 단계 없음. TypeScript를 bun/omp가 직접 실행한
 
 ## 구조
 
-- `src/index.ts`: 확장 진입점(`package.json` → `omp.extensions`). `/ko`(toggle|on|off|status|reload, 기본 ON)를 등록한다. `/ko settings`는 영문 `/settings` 안내만 한다(DECISIONS.md D16).
+- `src/index.ts`: 확장 진입점(`package.json` → `omp.extensions`). `/ko`(toggle|on|off|status|reload, 기본 ON)를 등록하고 `/settings` 문구 교체를 계획·적용한다.
+- `src/settings-extension.ts`: 두 번째 확장 진입점. omp 내부 모듈을 import하는 유일한 파일(`@oh-my-pi/pi-coding-agent/config/registry`). 레지스트리 `all`을 전역 심볼로 넘기기만 한다. omp는 사라진 import 경로가 있는 모듈의 확장 진입점을 통째로 거부하므로, 내부 import를 다른 파일에 추가하지 않는다(DECISIONS.md D16).
+- `src/ko/settings-registry.ts`: 레지스트리 정의의 `ui.label`·`ui.description`·옵션 라벨을 한국어↔영어로 교체. 그룹 이름은 화면 정렬 키라 바꾸지 않는다.
+- `src/ko-data/*.json`: 탭별 설정 문구. 옵션 값은 문자열(라벨) 또는 `{ "label", "description" }` 객체. `_` 접두 키는 무시(주석용).
 - `src/translations.json` + `src/translate.ts`: 슬래시 메뉴 번역 테이블. 매칭: `exact` / `labels` / `state`·`statePatterns` / `suffixes`. 전부 전체 문자열 매칭, 부분 치환 없음.
-- omp 내부 모듈(`@oh-my-pi/*`)은 import하지 않는다. omp 로더는 동적 import까지 검사해, 사라진 경로가 하나라도 있으면 확장 전체를 로드하지 않는다.
 
-`translations.json`을 수정한 뒤 omp에서 `/ko reload`: translator를 디스크에서 다시 읽는다(파싱 실패 시 이전 번역 유지). 리빌드 없음.
+`translations.json`·`ko-data/*.json`을 수정한 뒤 omp에서 `/ko reload`: 디스크에서 다시 읽는다(파싱 실패 시 이전 번역 유지). 리빌드 없음.
 
 ## 자주 틀리는 규칙
 

@@ -10,9 +10,14 @@ omp 19 호환 릴리즈. 번역 기준: **omp v18.11.1**, 로드 확인: **omp v
 
 - omp 19에서 확장이 로드되지 않던 문제 수정. 원인은 설정 패널이 import하던 `@oh-my-pi/pi-tui/overlays/settings-selector`가 제거된 것.
 
+### 변경
+
+- `/settings` 한국어화 방식 교체: 별도 오버레이 패널 대신 omp 설정 레지스트리의 표시 문구를 메모리에서 교체해 내장 `/settings`가 한국어로 보임. 라벨·설명·옵션 라벨이 대상이고 탭·섹션 이름·하단 안내는 영어로 남음.
+- 레지스트리 import를 별도 확장 진입점(`src/settings-extension.ts`)으로 분리. omp 내부 경로가 바뀌어도 슬래시 메뉴 번역은 계속 로드됨.
+
 ### 제거
 
-- 한국어 설정 패널(`/ko settings`, `/settings` 리다이렉트)과 `src/ko-data/`, `src/ko/line-translate.ts`. omp 19의 설정 화면은 반응형 노드라 확장이 재사용하거나 출력 줄을 번역할 수 없음. `/settings`는 내장 영문판이 열림.
+- `/ko settings`, `/settings` 리다이렉트, `src/ko/settings-panel.ts`, `src/ko/line-translate.ts`, `src/ko-data/chrome.json`.
 
 ## [0.1.5] — 2026-10-16
 

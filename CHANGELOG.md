@@ -2,6 +2,18 @@
 
 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/) 형식을 따르며 [유의적 버전](https://semver.org/lang/ko/)을 사용합니다.
 
+## [0.2.0] — 2026-11-30
+
+omp 19 호환 릴리즈. 번역 기준: **omp v18.11.1**, 로드 확인: **omp v19.3.0**.
+
+### 수정
+
+- omp 19에서 확장이 로드되지 않던 문제 수정. 원인은 설정 패널이 import하던 `@oh-my-pi/pi-tui/overlays/settings-selector`가 제거된 것.
+
+### 제거
+
+- 한국어 설정 패널(`/ko settings`, `/settings` 리다이렉트)과 `src/ko-data/`, `src/ko/line-translate.ts`. omp 19의 설정 화면은 반응형 노드라 확장이 재사용하거나 출력 줄을 번역할 수 없음. `/settings`는 내장 영문판이 열림.
+
 ## [0.1.5] — 2026-10-16
 
 검색·문서 메타데이터 보강 릴리즈. 기준: **omp v18.11.1**.

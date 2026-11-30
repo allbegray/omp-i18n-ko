@@ -94,6 +94,9 @@ omp(oh-my-pi) 한국어 언어팩 프로젝트. 그릴링 완료 (2026-10-16). �
   - 용어: provider = **제공자**(공급자 금지). 슬래시 메뉴와 설정 패널 표기가 같아야 한다. 설정 패널 Memory 탭은 **메모리**(기억 금지). 그 밖의 용어집은 D9.
   - 정리 결과: 제공자 47곳·em-dash 30곳(ko-data 21)·합쇼체 6곳·연결어미 쉼표 1곳·번역투 4종 수정. 잔여 패턴 스캔 0건, `bun test` 51개 통과.
 
+- **D16. 설정 패널 제거** (사용자 결정, 2026-11-30). omp 19.x에서 pi-tui 컴포넌트 API가 반응형 `@oh-my-pi/pi-tui`로 교체되면서 `@oh-my-pi/pi-tui/overlays/settings-selector`·`settings-defs`가 사라짐. 설정 화면은 `coding-agent/ui/overlays/settings/settings.tsx`(JSX 노드)로 이동. omp 로더는 동적 import 경로도 검사하므로 D11 패널 하나 때문에 확장 전체가 로드되지 않았음.
+  - 노드는 호스트가 직접 그리므로 D11의 렌더 경계 라인 번역이 성립하지 않음. 레지스트리 정의를 런타임에 덮어쓰는 방식은 공식 API가 아니라 기각. D11 패널·`ko-data`·`line-translate`를 제거하고 `/ko settings`는 영문 `/settings` 안내로 축소.
+
 ## 그릴링 종료 (2026-10-16)
 
 프론티어 소진. 모든 결정 확정. 구현 시작.

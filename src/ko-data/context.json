@@ -343,6 +343,10 @@
       "silver16-bw": {
         "label": "Silver 16, CJK",
         "description": "CJK 등 비라틴 텍스트용 16px 그리드에 내장 Silver 트루타입 폰트."
+      },
+      "cjk16-bw": {
+        "label": "CJK 16x22, 검정",
+        "description": "줄 간격을 더 둔 16px 폭 셀. 전각 문자 하나가 셀 하나를 씀."
       }
     }
   },
@@ -420,5 +424,18 @@
   "ttsr.disabledRules": {
     "label": "비활성 규칙",
     "description": "완전히 무시할 규칙 이름 (기본 제공·사용자 규칙 모두 적용)"
+  },
+  "compaction.handoffTimeoutSeconds": {
+    "label": "핸드오프 제한 시간",
+    "description": "핸드오프 문서 생성에 허용하는 초; 넘으면 실패하고 자동 압축이 다음 방법을 시도. 0이면 제한 없음",
+    "options": {
+      "0": {
+        "label": "끔",
+        "description": "시간 제한 없음"
+      },
+      "300": "5분",
+      "600": "10분",
+      "1800": "30분"
+    }
   }
 }

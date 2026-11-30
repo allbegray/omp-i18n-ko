@@ -349,7 +349,10 @@
         "label": "없음",
         "description": "표준 처리"
       },
-      "priority": "Priority"
+      "priority": {
+        "label": "Priority",
+        "description": "지원되는 직접 Claude 모델에서 빠른 모드(`speed: \"fast\"`); Bedrock/Vertex에서는 무시"
+      }
     }
   },
   "tier.google": {
@@ -843,5 +846,79 @@
   "images.urls.sshRemotePort": {
     "label": "이미지 URL SSH 원격 포트",
     "description": "웹 서버가 프록시하는 SSH 역전달의 원격 리슨 포트"
+  },
+  "prewalk.from": {
+    "label": "Prewalk 계획 모델",
+    "description": "계획에 쓸 모델 또는 역할(기본 '@default'): /prewalk restart가 이 모델로 돌아가고, 자동 Prewalk의 '격상' 모드는 앞부분이 무거운 작업을 계획 전에 이 모델로 옮김."
+  },
+  "prewalk.into": {
+    "label": "Prewalk 대상",
+    "description": "첫 edit/write 시점에 prewalk가 넘겨줄 모델 또는 역할(기본 '@smol'): /prewalk, /prewalk restart, 'Prewalk 활성화', --prewalk. 자동 prewalk는 자체 대상 사용."
+  },
+  "prewalk.auto": {
+    "label": "자동 Prewalk",
+    "description": "새 최상위 사용자 작업마다 'judge' 역할로 해석된 네이티브 judge에게 어려운 추론이 앞부분에 몰려 있는지 물음. 네이티브 judge 필요; 없으면 분류하지 않음. 'Prewalk 활성화'와 별개.",
+    "options": {
+      "off": {
+        "label": "끔",
+        "description": "prewalk용으로 프롬프트를 분류하지 않음"
+      },
+      "suggest": {
+        "label": "제안",
+        "description": "작업마다 분류해 결정과 '격상'이 다른 모델에서 계획할지만 보고하고 prewalk는 준비하지 않음"
+      },
+      "on": {
+        "label": "켬",
+        "description": "앞부분이 무겁다고 확신하는 작업은 활성 모델에서 자동 대상으로 넘기도록 준비; 다음 작업은 계획 모델로 돌아가 시작"
+      },
+      "escalate": {
+        "label": "격상",
+        "description": "켬과 같지만 먼저 Prewalk 계획 모델(prewalk.from)에서 계획: 확신하는 작업은 준비 전에 그 모델로 옮긴 뒤 거기서 넘김; 다음 작업은 이 작업이 시작한 곳에서 시작. 계획 모델이 이미 활성이면 켬과 같고, 단 '@initial'은 돌려줄 대상이 없음"
+      }
+    }
+  },
+  "prewalk.autoTarget": {
+    "label": "자동 Prewalk 대상",
+    "description": "첫 edit/write 시점에 자동 prewalk가 넘겨줄 모델 또는 역할(기본 '@smol'). '@initial'(격상 전용)은 작업이 시작한 모델·사고 수준으로 되돌림."
+  },
+  "encourageEdits": {
+    "label": "편집 도구 강제",
+    "description": "파일 편집에 edit 도구를 요구하고 sed/perl/python 편집 금지"
+  },
+  "tier.devin": {
+    "label": "Devin 서비스 티어",
+    "description": "Devin 요청의 처리 티어. `priority`는 모델에 빠른 경로(`-fast`, `-priority`, `-lightning` 와이어 id)가 있으면 그쪽으로 보냄; Devin 모델에서 `/fast`와 같은 스위치.",
+    "options": {
+      "none": {
+        "label": "없음",
+        "description": "표준 경로"
+      },
+      "priority": {
+        "label": "Priority",
+        "description": "모델에 있으면 빠른 경로(`-fast`/`-priority`/`-lightning`)"
+      }
+    }
+  },
+  "retry.rateLimitWalksChain": {
+    "label": "속도 제한 시 체인 진행",
+    "description": "속도 제한이 걸리면, 사고가 실패한 모델로 서명된 턴이어도 retry.fallbackChains 진행을 멈추지 않음. 끄면(기본) 그런 턴은 retry.maxRetries를 다 쓸 때까지 속도 제한 걸린 모델을 재시도한 뒤 체인으로 넘어감."
+  },
+  "advisor.continueSeverity": {
+    "label": "어드바이저 계속 심각도",
+    "description": "에이전트가 최종 답변으로 끝낸 뒤 다시 깨우는 어드바이저 메모의 최소 심각도. 그보다 낮은 메모는 트랜스크립트 끝에 카드로 남고 다음 메시지와 함께 에이전트에게 전달됨.",
+    "options": {
+      "nit": {
+        "label": "사소함",
+        "description": "모든 메모가 실행을 이어감."
+      },
+      "concern": {
+        "label": "우려",
+        "description": "우려·차단 메모가 실행을 이어감. 기본."
+      },
+      "blocker": {
+        "label": "차단",
+        "description": "차단 메모만 실행을 이어감."
+      }
+    }
   }
 }

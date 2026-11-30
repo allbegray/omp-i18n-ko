@@ -69,6 +69,25 @@ describe("planPatches + applyPatches", () => {
     expect(frozen.label).toBe("Frozen");
     expect(frozen.description).toBe(dynamicDescription);
   });
+
+  test("getter-only descriptions and numeric option values are swapped and restored", () => {
+    const ui = {
+      label: "Display Mode",
+      get description() {
+        return "Press ⎋ to leave";
+      },
+      options: [{ value: 300, label: "5 minutes" }],
+    };
+    const patches = planPatches([{ id: "display.mode", ui }], {
+      "display.mode": { description: "⎋로 나가기", options: { "300": "5분" } },
+    });
+    expect(applyPatches(patches, true)).toBe(2);
+    expect(ui.description).toBe("⎋로 나가기");
+    expect(ui.options[0].label).toBe("5분(300)");
+    applyPatches(patches, false);
+    expect(ui.description).toBe("Press ⎋ to leave");
+    expect(ui.options[0].label).toBe("5 minutes");
+  });
 });
 
 describe("annotateValueLabel", () => {

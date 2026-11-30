@@ -331,6 +331,10 @@
       "yolo": {
         "label": "Yolo",
         "description": "읽기·쓰기·실행 도구 자동 승인. 사용자 정책이 확인·차단을 요구할 수 있음."
+      },
+      "always-ask-cached": {
+        "label": "묻고 기억",
+        "description": "파일 읽기·쓰기 전에 묻고, 답변으로 해당 파일이나 폴더를 이 세션 또는 모든 세션에 기억; 실행 도구는 확인 필요."
       }
     }
   },
@@ -423,5 +427,73 @@
   "stream.redactPatterns": {
     "label": "추가 가리기 패턴",
     "description": "env/secrets.yml 값과 내장 자격 증명 형태에 더해 모든 스트림 행에서 가릴 추가 정규식"
+  },
+  "tools.restrictedFolders": {
+    "label": "제한 폴더",
+    "description": "승인 모드나 기억된 허용과 관계없이 모든 읽기·쓰기·편집·검색·명령에 명시적 승인이 필요한 폴더. 폴더와 그 아래 전체가 제한되며, 명령은 실행 디렉터리로 판단. 경로의 JSON 목록, 예: [\"~/secrets\"]."
+  },
+  "git.childRepoDiscovery": {
+    "label": "하위 저장소 찾기",
+    "description": "저장소 밖에서 바로 아래 하위 디렉터리를 검사해 체크아웃이 하나뿐이면 상태 줄, git/PR 조회, 프롬프트 컨텍스트에 사용."
+  },
+  "btw.inject": {
+    "label": "/btw 조종 주입",
+    "description": "/btw에 조종 프롬프트를 요청하면 답변 안에 <inject> 태그로 강조된 초안을 작성; Alt+I(app.btw.inject)로 메인 세션에 보냄"
+  },
+  "tui.vimShowCommand": {
+    "label": "Vim 명령 표시",
+    "description": "Vim의 showcmd처럼 입력 중인 명령을 상태 줄에 표시: 마지막 d 전의 15d. 모드 표시가 숨겨져 있어도 표시"
+  },
+  "tui.vimYankToClipboard": {
+    "label": "Vim 복사를 클립보드로",
+    "description": "Vim에서 clipboard=unnamed처럼 모든 yank를 시스템 클립보드에도 복사. 끄면 \"+y와 \"*y만 복사"
+  },
+  "tui.vimStartMode": {
+    "label": "Vim 시작 모드",
+    "description": "새 프롬프트가 시작하는 모드: 시작 시, 메시지를 보낼 때마다, 대화 상자 입력란",
+    "options": {
+      "insert": {
+        "label": "삽입",
+        "description": "바로 입력; Escape로 노멀 모드"
+      },
+      "normal": {
+        "label": "노멀",
+        "description": "Vim 명령으로 시작; i, a, o 등으로 입력"
+      }
+    }
+  },
+  "composer.predictionAlternatives": {
+    "label": "예측 대안",
+    "description": "예측을 하나 대신 서로 다른 최대 4개까지 요청(가능성 높은 순). 고스트 텍스트는 초안에 맞는 첫 예측을 표시; 하나를 넣은 뒤 ⇥를 다시 누르면 다른 예측 선택. 같은 요청 1회에 출력 토큰만 조금 늘어남"
+  },
+  "startup.modelScopeNotice": {
+    "label": "모델 범위 안내",
+    "description": "--models나 enabledModels로 범위를 정했을 때 시작 시 Ctrl+P로 순환할 모델 목록 표시. '조용한 시작'이면 표시하지 않음."
+  },
+  "update.auto": {
+    "label": "자동 업데이트",
+    "description": "시작 시 omp 업데이트를 백그라운드로 설치; 다음 실행부터 새 버전"
+  },
+  "magicKeywords.chillax": {
+    "label": "chillax 키워드",
+    "description": "단독으로 쓴 chillax가 사고 수준을 모델의 최저 노력으로 낮추고(메시지별 노력을 지원하는 모델, 턴 중간도 가능) 숨은 안내문을 덧붙이도록 허용"
+  },
+  "pty.notify": {
+    "label": "콘솔 알림",
+    "description": "대화형 콘솔(bash `pty`)이 입력을 기다리면 알림"
+  },
+  "session.worktreeScope": {
+    "label": "재개 워크트리 범위",
+    "description": "재개 선택기의 현재 폴더에 다른 저장소 워크트리의 세션도 포함할지",
+    "options": {
+      "directory": {
+        "label": "이 디렉터리",
+        "description": "이 디렉터리에 저장된 세션만"
+      },
+      "repo": {
+        "label": "저장소 워크트리",
+        "description": "형제 워크트리의 세션도 포함"
+      }
+    }
   }
 }

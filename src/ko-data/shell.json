@@ -74,5 +74,13 @@
   "python.interpreter": {
     "label": "Python 인터프리터",
     "description": "정확한 Python 실행 파일 경로(선택). 설정 시 자동 Python 런타임 탐색을 건너뜀."
+  },
+  "bash.reapBackground": {
+    "label": "백그라운드 프로세스 정리",
+    "description": "에이전트가 멈출 때 bash 호출이 남긴 실행 중 프로세스(`cmd &`, `nohup`)를 상기시키고, 서비스로 등록하지 않은 `&` 프로세스는 세션 종료 시 종료; RPC 모드에서는 꺼짐"
+  },
+  "bash.allowedEnvVars": {
+    "label": "bash 허용 환경 변수",
+    "description": "bash.patterns 허용 규칙을 맞출 때 앞에 붙는 KEY=VALUE 접두로 허용할 정확한 환경 변수 이름(와일드카드 없음). 값은 무엇이든 허용되므로 무해한 빌드·테스트 변수만 나열; 실행을 바꾸는 변수(PATH, LD_PRELOAD, BASH_ENV, *_RUNNER, *_WRAPPER)는 임의 명령 실행을 허용함."
   }
 }

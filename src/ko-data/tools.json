@@ -379,20 +379,6 @@
     "label": "조작된 도구 결과 시 중단",
     "description": "인밴드 도구 호출에서 모델이 턴 중간에 도구 결과를 환각하기 시작하면 즉시 중단. 끄면 생성을 끝내게 두고 조작된 이어쓰기를 버림."
   },
-  "tools.speculativeExecution.enabled": {
-    "label": "실험적 투기 실행",
-    "description": "폐기 안전한 첫 조각 활성화: 직접 read 호출과 중첩 eval을 통한 검증된 로컬 읽기. 네트워크 요청·제공자 완성·실시간 파일 쓰기는 이 기준선에 없음."
-  },
-  "tools.speculativeExecution.maxInFlight": {
-    "label": "투기 실행 동시성",
-    "description": "정상 디스패치 전 허용되는 검증된 로컬 읽기 최대 동시 수",
-    "options": {
-      "1": "1개",
-      "2": "2개",
-      "3": "3개",
-      "4": "4개"
-    }
-  },
   "tools.maxTimeout": {
     "label": "최대 도구 타임아웃",
     "description": "에이전트가 도구에 설정할 수 있는 최대 타임아웃(초) (0=무제한)",
@@ -408,32 +394,6 @@
   "async.enabled": {
     "label": "비동기 실행",
     "description": "비동기 bash 명령과 백그라운드 작업 실행 활성화"
-  },
-  "tools.xdev": {
-    "label": "xd:// 도구",
-    "description": "드물게 쓰는(탐색 가능) 도구를 매 요청 스키마 전송 대신 read/write로 구동하는 xd:// 장치 URL로 마운트. 명시 도구 목록이 read를 허용하고 write를 생략한 세션은 장치 전용 write 전송으로 장치 마운트(장치 외엔 local:// 스크래치만 쓰기 가능). 끄면 활성 도구 전부를 최상위로 노출."
-  },
-  "tools.xdevDocs": {
-    "label": "xd:// 프롬프트 문서",
-    "description": "마운트된 장치 문서·스키마 중 시스템 프롬프트에 인라인할 것 선택. 내장만은 핵심 도구만 인라인 유지하고 MCP·확장 도구는 온디맨드로.",
-    "options": {
-      "inline": {
-        "label": "모든 장치",
-        "description": "모든 마운트 장치의 문서·스키마 인라인."
-      },
-      "builtins": {
-        "label": "내장만",
-        "description": "내장 문서는 인라인; MCP·확장 문서는 필요 시 가져옴."
-      },
-      "catalog": {
-        "label": "카탈로그만",
-        "description": "모든 장치 나열; 문서는 모두 필요 시 가져옴."
-      }
-    }
-  },
-  "tools.xdevInlineDevices": {
-    "label": "xd:// 인라인 장치",
-    "description": "xd:// 프롬프트 문서가 '내장만'일 때 이름이 이 glob 패턴과 일치하는 동적 장치를 인라인 (예: mcp__context_mode_*). '카탈로그만'은 이 설정 무시."
   },
   "dev.autoqa": {
     "label": "자동 QA",
@@ -493,10 +453,6 @@
     "label": "스크린샷 디렉터리",
     "description": "스크린샷 저장 디렉터리. 미설정 시 임시 파일로 저장. ~ 지원. 예: ~/Downloads, ~/Desktop, /sdcard/Download (Android)"
   },
-  "ida.enabled": {
-    "label": "IDA Pro",
-    "description": "`read`로 읽는 실행 파일을 IDA Pro(idalib)에서 열고 `ida` 도구 활성화; IDA 설치가 없으면 비활성"
-  },
   "ida.python": {
     "label": "IDA Python",
     "description": "ida_domain·idapro를 임포트할 수 있는 Python 인터프리터; 비우면 자동 감지"
@@ -504,21 +460,6 @@
   "ida.installDir": {
     "label": "IDA 설치 디렉터리",
     "description": "libidalib가 있는 디렉터리, IDADIR로 내보냄; 비우면 자동 감지 ($IDADIR, ida-config.json, 표준 설치 경로)"
-  },
-  "ida.maxOpen": {
-    "label": "IDA 최대 열린 DB",
-    "description": "프로젝트당 동시에 열리는 IDA 데이터베이스(omp ps의 omp.ida.* 데몬) 최대 수; 초과 시 가장 오래 안 쓴 유휴 DB를 저장 후 닫음"
-  },
-  "ida.idleCloseSec": {
-    "label": "IDA 유휴 종료 타임아웃",
-    "description": "이 초보다 오래 유휴인 IDA DB를 저장 후 닫음 (0=안 함); 재개 시 exec 네임스페이스 초기화",
-    "options": {
-      "0": "안 함",
-      "300": "5분",
-      "900": "15분",
-      "1800": "30분",
-      "3600": "1시간"
-    }
   },
   "mcp.enableProjectConfig": {
     "label": "MCP 프로젝트 설정",
@@ -539,5 +480,244 @@
   "mcp.notificationDebounceMs": {
     "label": "MCP 알림 디바운스",
     "description": "MCP 리소스 업데이트를 대화에 주입하기 전 디바운스 창(ms)"
+  },
+  "extensionHandlers.modeControl": {
+    "label": "확장의 모드 제어",
+    "description": "확장이 ctx.sessionModes.set()으로 plan·vibe·goal·loop 모드에 들어가고 나가도록 허용; 모드 상태 읽기는 항상 가능"
+  },
+  "extensionRenderers.assistantText": {
+    "label": "확장 답변 렌더러",
+    "description": "확장이 어시스턴트 답변의 표시 방식을 바꾸고, 답변을 제자리에서 다시 그리고, 자기 링크의 클릭을 받도록 허용; 세션·내보내기·모델 컨텍스트에는 답변이 원문대로 남음"
+  },
+  "extensionRenderers.transcriptPresenters": {
+    "label": "확장 트랜스크립트 표시기",
+    "description": "확장이 도구 호출 같은 트랜스크립트 블록을 전체·한 줄 요약·숨김으로 그리도록 허용; 세션·내보내기·모델 컨텍스트는 그대로"
+  },
+  "todo.midRunNudges": {
+    "label": "실행 중 할 일 알림",
+    "description": "긴 턴이 계속 변경하는 동안 할 일 목록 갱신을 얼마나 자주 상기시킬지",
+    "options": {
+      "off": {
+        "label": "끔",
+        "description": "실행 중 알림 없음"
+      },
+      "capped": {
+        "label": "제한",
+        "description": "편집·명령 12회 후 알림, 할 일 목록이 바뀌거나 메시지를 보낼 때까지 최대 2회"
+      },
+      "backoff": {
+        "label": "간격 증가",
+        "description": "간격을 두 배씩 늘리며 계속 알림: 편집·명령 12, 24, 48, 96회 후, 이후 192회마다"
+      }
+    }
+  },
+  "todo.backend": {
+    "label": "할 일 백엔드",
+    "description": "할 일 목록을 미러링할 확장; Native는 세션 안에만 보관"
+  },
+  "find.verifyModel": {
+    "label": "find 검증 모델",
+    "description": "find의 구절 검증에 judge 역할보다 먼저 시도할 모델 선택자(예: openrouter/liquid/d1-ultra); 파일명·스케치 순위는 judge 역할 유지. 비우면 검증도 judge 역할이 담당"
+  },
+  "find.timeoutMs": {
+    "label": "find 제한 시간",
+    "description": "find 도구 호출 1회의 실제 시간 예산(밀리초, 1000~600000). judge가 느리거나 순차적이면 늘리기; 만료되면 그때까지 검증된 결과 반환",
+    "options": {
+      "20000": "20초",
+      "60000": "1분",
+      "120000": "2분",
+      "300000": "5분",
+      "600000": "10분"
+    }
+  },
+  "commit.enabled": {
+    "label": "선택 커밋",
+    "description": "commit eval 프렐류드와 /commit 활성화: 이 에이전트와 서브에이전트가 쓴 줄만 커밋"
+  },
+  "computer.takeover": {
+    "label": "컴퓨터 제어 넘겨받기",
+    "description": "창 입력이 백그라운드 대신 실제 포인터·키보드를 넘겨받는 시점(Escape로 중단)",
+    "options": {
+      "fallback": {
+        "label": "대체 수단",
+        "description": "백그라운드 우선; 백그라운드 경로가 없는 호출은 대상 창을 잠시 앞으로 가져온 뒤 사용자 앱으로 포커스 반환(macOS에서는 계속 입력 중이어도). 에이전트가 호출별로 넘겨받기를 요청할 수도 있음"
+      },
+      "foreground": {
+        "label": "전경",
+        "description": "에이전트가 아닌 omp가 결정: 이미 앞에 있는 창의 입력과 백그라운드 경로가 없는 호출만 넘겨받고 나머지는 백그라운드"
+      },
+      "always": {
+        "label": "항상",
+        "description": "에이전트가 아닌 omp가 결정: 모든 창·요소 입력 호출을 넘겨받아 그 호출 동안 대상 창을 앞으로 가져온 뒤 사용자 앱으로 포커스 반환"
+      },
+      "refuse": {
+        "label": "거부",
+        "description": "넘겨받지 않음: 백그라운드 경로가 없는 호출은 실패하고, 에이전트 자체의 넘겨받기·창 올리기·활성화 열기·데스크톱 입력·macOS 메뉴(컨텍스트 메뉴, 팝업·메뉴 버튼; 열려 있는 동안 키보드를 가져감)도 거부"
+      }
+    }
+  },
+  "images.questionRouting": {
+    "label": "이미지 질문 라우팅",
+    "description": "read의 ?q= 이미지 질문에 답할 모델. 자동은 vision 역할, default 역할, 활성 모델 순으로 시도한 뒤 사용 가능한 아무 비전 모델(다른 제공자일 수 있음). 활성 모델만은 활성 모델만 쓰고 이미지를 못 읽으면 실패.",
+    "options": {
+      "auto": {
+        "label": "자동",
+        "description": "vision 역할, default 역할, 활성 모델, 그다음 아무 비전 모델."
+      },
+      "active": {
+        "label": "활성 모델만",
+        "description": "이미지를 다른 모델·제공자로 보내지 않음."
+      }
+    }
+  },
+  "gitlab.enabled": {
+    "label": "GitLab CLI",
+    "description": "gitlab 도구 활성화(op 기반 디스패치: 프로젝트, 파일, 이슈, 머지 리퀘스트, 토론, 검색, 체크아웃, 푸시, CI 파이프라인 작업)"
+  },
+  "out.enabled": {
+    "label": "Out",
+    "description": "에이전트가 작업 중에 out://에 써서 턴을 끝내지 않고 답변처럼 보여 주도록 허용. 비우면 대화형 TUI에서 켜짐, print·RPC·ACP에서 꺼짐"
+  },
+  "async.printWake": {
+    "label": "작업 결과로 print 모드 깨우기",
+    "description": "print 모드(-p, --mode json)에서 마지막 프롬프트 뒤에도 이 실행의 백그라운드 작업이 남아 있으면 계속 실행하고, 작업 결과마다 같은 세션에서 새 턴 시작; 대기 중인 작업·결과가 없으면 종료. 끄면 print 모드는 프롬프트 처리 후 종료하며 실행 중인 작업을 취소하고, 느린 bash/eval 호출도 자동으로 백그라운드로 넘기지 않음"
+  },
+  "async.widgets": {
+    "label": "실시간 작업 위젯",
+    "description": "실행 중인 백그라운드 작업마다 출력에서 만든 실시간 위젯(차트, 막대, 상태 그리드)을 wait 카드·작업 표시·작업 시트에 그리고, 긴 셸 명령에는 하는 일을 한 줄로 설명. `widget` 모델 역할(기본: `smol`)이 작업마다 사양 1개와 설명 최대 1개를 작성; 이후 갱신에는 모델 호출 없음"
+  },
+  "wait.idleTimeout": {
+    "label": "wait 유휴 제한 시간",
+    "description": "`wait`가 새 소식 없이 에이전트 자신의 백그라운드 작업·서비스를 기다리다가 실행 중 스냅샷을 반환하기까지의 시간. 단계식: 5초, 연속 대기 시 4분. 시간 값: 매번 그 시간. 없음: 작업·서비스 종료, 메시지, 조종 입력, 중단만이 대기를 끝냄. 답장 대기는 단계식 유지",
+    "options": {
+      "ladder": {
+        "label": "단계식",
+        "description": "기본; 5초, 연속 대기 시 4분"
+      },
+      "1m": "1분",
+      "5m": "5분",
+      "15m": "15분",
+      "30m": "30분",
+      "1h": "1시간",
+      "none": {
+        "label": "없음",
+        "description": "작업·서비스가 끝나거나 메시지가 올 때까지 대기"
+      }
+    }
+  },
+  "tools.commands": {
+    "label": "도구 명령",
+    "description": "드물게 쓰는(검색 가능한) 도구를 매 요청마다 스키마를 보내는 대신 스키마 기반 `--help`가 있는 bash 명령으로 마운트. bash 도구 필요: 없는 세션은 활성 도구를 모두 최상위에 둠. 끄면 활성 도구를 모두 최상위로 노출."
+  },
+  "tools.commandDocs": {
+    "label": "도구 명령 프롬프트 문서",
+    "description": "마운트된 명령 중 `--help` 텍스트를 시스템 프롬프트에 넣을 대상 선택. 내장만은 핵심 도구만 넣고 MCP·확장 도구는 필요할 때 조회.",
+    "options": {
+      "inline": {
+        "label": "모든 명령",
+        "description": "마운트된 모든 명령의 도움말 포함."
+      },
+      "builtins": {
+        "label": "내장만",
+        "description": "내장 도움말만 포함; MCP·확장 도움말은 필요할 때."
+      },
+      "catalog": {
+        "label": "목록만",
+        "description": "명령 목록만 표시; `--help`는 필요할 때 실행."
+      }
+    }
+  },
+  "tools.commandInline": {
+    "label": "도구 명령 인라인 도움말",
+    "description": "도구 명령 프롬프트 문서가 '내장만'일 때, 이름이 이 glob 패턴에 맞는 동적 명령도 도움말 포함(예: mcp__context_mode_*). '목록만'에서는 무시."
+  },
+  "tools.commandNotices": {
+    "label": "도구 명령 마운트 알림",
+    "description": "MCP·확장 도구가 명령으로 마운트·해제될 때 알림 표시; 모델은 다음 프롬프트에서 변경을 알게 됨."
+  },
+  "browser.webkit": {
+    "label": "WebKit 브라우저",
+    "description": "엔진이 설치돼 있으면 관리형 Chromium 대신 omp 자체 헤드리스 WebKit 엔진으로 브라우저 탭 열기(브라우저가 없으면 Chrome for Testing보다 먼저 ~/.o2/lib/abkit에 다운로드; 'Browser WebKit Path' 참고). 엔진에 뷰어가 없는 곳과 엔진이 시작하지 못한 탭은 Chromium으로 보이는 브라우저를 엶. 명시한 앱, relay, Browser CDP URL, Tern, cmux가 우선; app \"chromium\"은 한 번만 제외. PI_BROWSER_WEBKIT=0/1로 덮어쓰기 가능."
+  },
+  "browser.webkitPath": {
+    "label": "브라우저 WebKit 경로",
+    "description": "omp WebKit 엔진의 호스트 실행 파일 또는 ABKit 엔진 디렉터리(안에 ABHost, Windows는 ABHost.exe). 비우면 설치된 엔진 ~/.o2/lib/abkit/ABHost(Windows는 ABHost.exe) 실행. ~ 지원. PI_BROWSER_WEBKIT_PATH가 덮어씀."
+  },
+  "disassembler.backend": {
+    "label": "디스어셈블러",
+    "description": "read의 분석 선택자와 eval dsm 네임스페이스의 백엔드; 실행 파일을 그냥 읽으면 메타데이터만 표시. 자동은 IDA Pro가 설치돼 있으면 사용하고 아니면 Ghidra(첫 분석 시 다운로드); Binary Ninja는 선택했을 때만 사용",
+    "options": {
+      "auto": {
+        "label": "자동",
+        "description": "idalib가 있는 설치를 찾으면 IDA Pro, 아니면 Ghidra; Binary Ninja는 쓰지 않음"
+      },
+      "ghidra": {
+        "label": "Ghidra",
+        "description": "PyGhidra로 Ghidra 사용; 설치가 없으면 첫 분석 때 Ghidra 12.2, JDK 25, PyGhidra 준비"
+      },
+      "ida": {
+        "label": "IDA Pro",
+        "description": "idalib로 IDA Pro 사용; 설치가 없으면 분석 비활성"
+      },
+      "binja": {
+        "label": "Binary Ninja",
+        "description": "헤드리스 Python API로 Binary Ninja 사용(헤드리스 가능 라이선스 필요); 자동으로는 선택되지 않음; 설치가 없으면 분석 비활성"
+      },
+      "none": {
+        "label": "없음",
+        "description": "실행 파일 메타데이터만; 분석 비활성"
+      }
+    }
+  },
+  "disassembler.maxOpen": {
+    "label": "최대 열린 데이터베이스",
+    "description": "프로젝트당 동시에 열 수 있는 데이터베이스 수(각각 omp ps에 백엔드·바이너리 이름이 붙은 disasm 유닛으로 표시); 더 열면 참조 없는 유휴 DB 하나를 닫음. 다 쓴 dsm 핸들은 닫기"
+  },
+  "disassembler.idleCloseSec": {
+    "label": "유휴 닫기 시간",
+    "description": "참조 없는 데이터베이스가 이 초 이상 유휴면 저장 후 닫기(0 = 안 닫음); 보유 중인 dsm 핸들은 유지. 다시 열면 exec 네임스페이스 초기화",
+    "options": {
+      "0": "안 닫음",
+      "300": "5분",
+      "900": "15분",
+      "1800": "30분",
+      "3600": "1시간"
+    }
+  },
+  "ghidra.installDir": {
+    "label": "Ghidra 설치 경로",
+    "description": "Ghidra 12+ 설치 디렉터리(Ghidra/application.properties 포함); 비우면 $GHIDRA_INSTALL_DIR, Homebrew, 그다음 ~/.omp/ghidra 아래 관리형 다운로드 사용"
+  },
+  "ghidra.python": {
+    "label": "Ghidra Python",
+    "description": "pyghidra를 import할 수 있는 Python 인터프리터; 비우면 설치본에 포함된 wheel로 만든 관리형 venv 사용"
+  },
+  "binja.installDir": {
+    "label": "Binary Ninja 설치 경로",
+    "description": "Binary Ninja 코어 라이브러리가 있는 디렉터리 또는 macOS .app 번들; 비우면 $BN_INSTALL_DIR, Binary Ninja 사용자 폴더의 lastrun 파일, 기본 설치 위치 순으로 사용"
+  },
+  "binja.python": {
+    "label": "Binary Ninja Python",
+    "description": "설치본의 python 디렉터리에서 Binary Ninja API를 불러올 수 있는 Python 3 인터프리터; 비우면 자동 감지"
+  },
+  "mcp.shared": {
+    "label": "공유 MCP 서버",
+    "description": "MCP 서버를 데몬으로 실행해 모든 omp 인스턴스가 서버당 프로세스 하나와 캐시된 도구 목록을 공유. 세션을 유지하는 서버는 인스턴스마다 프로세스 하나(데몬을 못 쓰면 개별 서버로 폴백)"
+  },
+  "mcp.idleStopMinutes": {
+    "label": "MCP 유휴 종료",
+    "description": "공유 MCP 서버를 이 분 동안 쓰지 않으면 종료; 다음 요청 때 다시 시작"
+  },
+  "mcp.evalNamespaces": {
+    "label": "MCP eval 네임스페이스",
+    "description": "각 MCP 서버를 최상위 도구나 도구 명령 대신 eval 전역(github.create_issue(...))으로 노출"
+  },
+  "mcp.builtinTransforms": {
+    "label": "MCP 내장 대체",
+    "description": "omp 자체 도구가 대신하는 알려진 MCP 서버 건너뛰기(eval이 JavaScript를 실행하는 동안 Codex의 node_repl)"
+  },
+  "spotlight.experiment.enabled": {
+    "label": "Spotlight 실험",
+    "description": "Stencil Spotlight로 도구 출력을 다듬고 find 결과 순위를 매기며, 다듬은 결과마다 세션에 기록"
   }
 }

@@ -127,5 +127,24 @@
   "lsp.diagnosticsDeduplicate": {
     "label": "진단 중복 제거",
     "description": "파일에서 이미 표시한 편집 후 LSP 진단 억제; 새로 바뀐 것만 표시"
+  },
+  "edit.magic.model": {
+    "label": "매직 편집 모델",
+    "description": "매직 모드 변경을 적용할 모델 선택자 또는 역할 별칭(@slow); 비우면 smol 역할"
+  },
+  "lsp.requestTimeout": {
+    "label": "요청 제한 시간",
+    "description": "에이전트가 제한 시간을 정하지 않았을 때 언어 서버의 진단·hover 등 응답을 기다릴 초; 편집 후 늦은 진단도 최소 이만큼 대기. 콜드 스타트가 느린 서버면 늘리기. lsp 도구의 timeout 인자로 호출마다 늘리거나 줄일 수 있음",
+    "options": {
+      "10": {
+        "label": "10초",
+        "description": "기본"
+      },
+      "20": "20초",
+      "30": "30초",
+      "60": "1분",
+      "120": "2분",
+      "300": "5분"
+    }
   }
 }

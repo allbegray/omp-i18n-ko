@@ -31,11 +31,16 @@ export interface SettingTranslation {
 
 export type SettingsTranslations = Record<string, SettingTranslation>;
 
-/** One string swap: `target[key]` is `en` while off and `ko` while on. */
+/**
+ * One string swap. `original` is the host's own property descriptor (absent
+ * when the value comes from the prototype); keeping the descriptor, not the
+ * string, lets a host getter (descriptions that format key hints) come back
+ * intact on `/ko off`.
+ */
 export interface Patch {
   target: AnyRecord;
   key: "label" | "description";
-  en: string;
+  original: PropertyDescriptor | undefined;
   ko: string;
 }
 
@@ -75,11 +80,11 @@ export function annotateValueLabel(value: string, label: string): string {
 
 function addPatch(patches: Patch[], target: AnyRecord, key: Patch["key"], ko: unknown): void {
   const en = target[key];
-  // Only literal strings: anything else (a future function or node) keeps its
-  // host behavior.
+  // Only string-valued fields: anything else (a future function or node)
+  // keeps its host behavior.
   if (typeof en !== "string" || typeof ko !== "string" || ko.length === 0 || en === ko) return;
   if (patches.some(p => p.target === target && p.key === key)) return;
-  patches.push({ target, key, en, ko });
+  patches.push({ target, key, original: Object.getOwnPropertyDescriptor(target, key), ko });
 }
 
 /**
@@ -100,8 +105,9 @@ export function planPatches(settings: Iterable<unknown>, data: SettingsTranslati
       if (!translation.options || !Array.isArray(ui.options)) continue;
       for (const option of ui.options as unknown[]) {
         if (!option || typeof option !== "object") continue;
-        const value = (option as AnyRecord).value;
-        if (typeof value !== "string") continue;
+        const raw = (option as AnyRecord).value;
+        if (typeof raw !== "string" && typeof raw !== "number") continue;
+        const value = String(raw);
         const entry = translation.options[value];
         if (!entry) continue;
         const label = typeof entry === "string" ? entry : entry.label;
@@ -120,10 +126,22 @@ export function applyPatches(patches: readonly Patch[], on: boolean): number {
   let applied = 0;
   for (const patch of patches) {
     try {
-      patch.target[patch.key] = on ? patch.ko : patch.en;
+      // defineProperty, not assignment: it also replaces getter-only fields.
+      if (on) {
+        Object.defineProperty(patch.target, patch.key, {
+          value: patch.ko,
+          writable: true,
+          configurable: true,
+          enumerable: true,
+        });
+      } else if (patch.original) {
+        Object.defineProperty(patch.target, patch.key, patch.original);
+      } else {
+        delete patch.target[patch.key];
+      }
       applied++;
     } catch {
-      // Frozen or otherwise read-only definition: that row stays English.
+      // Frozen or non-configurable definition: that row stays English.
     }
   }
   return applied;

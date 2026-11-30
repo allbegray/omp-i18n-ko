@@ -98,6 +98,8 @@ omp(oh-my-pi) 한국어 언어팩 프로젝트. 그릴링 완료 (2026-10-16). �
   - 노드는 호스트가 직접 그리므로 D11의 렌더 경계 라인 번역은 성립하지 않음. 패널 재구현(B안)은 탭·검색·값 편집까지 따라가야 해 기각.
   - 채택: 화면은 열 때마다 `createSettingsHost()` → `getAllSettingDefs()`로 레지스트리 정의의 `ui` 객체를 참조하므로, 그 `label`·`description`·옵션 `label`/`description`을 메모리에서 한국어로 교체(원문 백업, `/ko off`에 복원). `ui.group`은 섹션 정렬 키라 유지. 공식 API는 아니지만 레지스트리 서브패스 자체는 extensions.md에 문서화돼 있음.
   - 격리: omp는 `@oh-my-pi/*`를 리터럴 import로만 해석함(런타임 문자열 import는 "Cannot find package"로 실측 실패). 그래서 리터럴 import를 별도 진입점 `src/settings-extension.ts`에 두고 레지스트리 `all`을 `Symbol.for` 전역으로 넘김. 진입점마다 모듈 사본이 따로 생겨 모듈 변수로는 공유되지 않음(실측).
+  - 일부 `description`은 게터라 대입이 조용히 실패해 영어로 남았음(⎋·⇥ 포함 설명 등). 교체는 `Object.defineProperty`로 하고 원래 속성 설명자를 백업해 `/ko off`에 그대로 복원.
+  - 데이터 기준: `ko-data`를 v19.3.0 레지스트리와 대조(새 설정 101개 추가, 사라진 키 14개 제거). 남은 영어는 제품·도구 이름과 D10 예외뿐.
   - 검증: RPC 모드 `/ko status` → 설정 문구 1594개. 프로브 확장으로 `createSettingsHost` + `getAllSettingDefs` 결과의 `symbolPreset` 행이 `심볼 프리셋` / 옵션 `유니코드(unicode)`로 나오는 것 확인.
 
 ## 그릴링 종료 (2026-10-16)

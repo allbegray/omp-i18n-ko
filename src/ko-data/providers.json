@@ -18,24 +18,6 @@
       "300": "5분"
     }
   },
-  "providers.antigravityEndpoint": {
-    "label": "Antigravity 엔드포인트 모드",
-    "description": "google-antigravity 제공자(chat, search, image, discovery)의 엔드포인트 라우팅 전략",
-    "options": {
-      "auto": {
-        "label": "자동",
-        "description": "프로덕션 엔드포인트 시도, 5xx/429면 샌드박스로 페일오버"
-      },
-      "production": {
-        "label": "프로덕션만",
-        "description": "프로덕션 엔드포인트만 강제"
-      },
-      "sandbox": {
-        "label": "샌드박스만",
-        "description": "샌드박스 엔드포인트만 강제"
-      }
-    }
-  },
   "providers.fireworksTier": {
     "label": "Fireworks 티어",
     "description": "Fireworks 요청의 서빙 경로. Priority는 피크 시간 높은 신뢰성을 위해 더 비싼 `service_tier: \"priority\"` 전송; Standard는 생략. Fast(`-fast`) 모델은 무시; Fast는 자체 서빙 경로.",
@@ -66,7 +48,10 @@
         "label": "CPU",
         "description": "CPU 전용 추론"
       },
-      "mlx": "MLX",
+      "mlx": {
+        "label": "MLX",
+        "description": "mlx-lm으로 Apple silicon GPU 사용(Python 하위 프로세스; macOS arm64)"
+      },
       "metal": {
         "label": "Metal",
         "description": "MLX 별칭"
@@ -322,7 +307,19 @@
       "am_puck": "Puck (미국 남성)",
       "bf_emma": "Emma (영국 여성)",
       "bm_george": "George (영국 남성)",
-      "bm_fable": "Fable (영국 남성)"
+      "bm_fable": "Fable (영국 남성)",
+      "harper": "Harper (미국 여성)",
+      "hadley": "Hadley (미국 여성)",
+      "delia": "Delia (미국 여성)",
+      "everly": "Everly (미국 여성)",
+      "easton": "Easton (미국 남성)",
+      "preston": "Preston (미국 남성)",
+      "miles": "Miles (미국 남성)",
+      "trevor": "Trevor (미국 남성)",
+      "maeve": "Maeve (영국 여성)",
+      "bryony": "Bryony (영국 여성)",
+      "edwin": "Edwin (영국 남성)",
+      "hugh": "Hugh (영국 남성)"
     }
   },
   "tts.localSpeed": {
@@ -364,7 +361,19 @@
       "am_puck": "Puck (미국 남성)",
       "bf_emma": "Emma (영국 여성)",
       "bm_george": "George (영국 남성)",
-      "bm_fable": "Fable (영국 남성)"
+      "bm_fable": "Fable (영국 남성)",
+      "harper": "Harper (미국 여성)",
+      "hadley": "Hadley (미국 여성)",
+      "delia": "Delia (미국 여성)",
+      "everly": "Everly (미국 여성)",
+      "easton": "Easton (미국 남성)",
+      "preston": "Preston (미국 남성)",
+      "miles": "Miles (미국 남성)",
+      "trevor": "Trevor (미국 남성)",
+      "maeve": "Maeve (영국 여성)",
+      "bryony": "Bryony (영국 여성)",
+      "edwin": "Edwin (영국 남성)",
+      "hugh": "Hugh (영국 남성)"
     }
   },
   "speech.speed": {
@@ -400,24 +409,10 @@
       },
       "trafilatura": {
         "description": "uv/pip로 자동 설치"
-      }
-    }
-  },
-  "codexResets.autoRedeem": {
-    "label": "Codex 저장 리셋 자동 사용",
-    "description": "저장된 Codex 레이트리밋 리셋 자동 소모: 턴이 막히고 다른 계정이 대신할 수 없을 때 소진된 5시간·주간 창으로 차단된 계정 복원, 곧 만료되는 크레딧 구조. 미설정=첫 사용 전 확인(프롬프트 UI가 없으면 5분 내 만료 리셋만 사용), 예=무확인 사용, 아니오=두 검사 모두 끔.",
-    "options": {
-      "unset": {
-        "label": "미설정",
-        "description": "적격성을 확인한 뒤 첫 저장 리셋 사용 전에 질문. 프롬프트 UI가 없으면 5분 내 만료되는 리셋만 사용."
       },
-      "yes": {
-        "label": "예",
-        "description": "적격 저장 리셋을 묻지 않고 사용."
-      },
-      "no": {
-        "label": "아니오",
-        "description": "저장 리셋 자동 사용 검사 안 함."
+      "local": {
+        "label": "로컬",
+        "description": "프로세스 내장 리더 엔진(항상 사용 가능)"
       }
     }
   },
@@ -432,24 +427,6 @@
   "codexResets.salvageHorizonHours": {
     "label": "Codex 리셋 구조 기한",
     "description": "자동 사용이 켜져 있을 때 채팅 창 중 하나에 유의미한 사용량이 있으면 만료 이 시간 전에 저장 리셋 사용. 0=조기 구조 비활성; 5분 내 만료 크레딧은 사용량과 무관하게 시도."
-  },
-  "claudeResets.autoRedeem": {
-    "label": "Claude 저장 리셋 자동 사용",
-    "description": "적격 Claude Cedar·Juniper 리셋 자동 소모. Cedar는 보장 한도에만 사용; Juniper는 단독 5시간 차단만 복구 가능. 미설정=첫 사용 전 확인(프롬프트 UI가 없으면 5분 내 만료 리셋만 사용), 예=무확인 사용, 아니오=차단 복구·만료 구조 모두 끔.",
-    "options": {
-      "unset": {
-        "label": "미설정",
-        "description": "실시간 적격성을 확인한 뒤 첫 Claude 리셋 사용 전에 질문. 프롬프트 UI가 없으면 5분 내 만료되는 리셋만 사용."
-      },
-      "yes": {
-        "label": "예",
-        "description": "적격 Claude 리셋을 묻지 않고 사용."
-      },
-      "no": {
-        "label": "아니오",
-        "description": "Claude 리셋 자동 사용 검사 안 함."
-      }
-    }
   },
   "claudeResets.minBlockedMinutes": {
     "label": "Claude 자동 사용 최소 차단",
@@ -500,5 +477,160 @@
   "secrets.enabled": {
     "label": "비밀 가리기",
     "description": "AI 제공자에 보내기 전 설정된 비밀을 난독화하고 자격 증명 형태 토큰을 가림"
+  },
+  "auth.unpausedProviders": {
+    "label": "일시 중지 해제 제공자",
+    "description": "omp가 일시 중지한 제공자를 다시 켬: 로그인, 토큰 갱신, 저장된 자격 증명이 다시 동작. 각 일시 중지 항목에 감수할 계정 위험이 적혀 있음. 프로젝트 설정으로는 지정 불가"
+  },
+  "providers.openaiResponsesWebsockets": {
+    "label": "OpenAI Responses WebSocket",
+    "description": "카탈로그가 지원하는 표준 Responses 모델에 사용(옵트인); 모델이나 요청의 false가 비활성화"
+  },
+  "providers.openai-codex.daybreak": {
+    "label": "Codex Daybreak Blue",
+    "description": "자격이 되는 ChatGPT 계정에 Daybreak Blue 사이버 접근 프로그램을 자동 요청. OpenAI가 Daybreak Blue 세션 내용을 모델 개선에 쓸 수 있음. 전용 Daybreak Blue 모델(gpt-daybreak-blue-*)은 대상이 아니며 계속 Daybreak 세션으로 실행될 수 있음."
+  },
+  "providers.cacheWarmingStrategy": {
+    "label": "캐시 유지 전략",
+    "description": "갱신 비용이 더는 이득이 아닐 때 긴 도구 호출을 잇는 방법: 캐시 만료 전에 기록 압축, 또는 만료되게 둠",
+    "options": {
+      "auto": {
+        "label": "자동",
+        "description": "갱신 비용이 더 싼 매수 비용 이내면 갱신하고, 이후 큰 프롬프트는 압축하거나 만료되게 둠"
+      },
+      "keepalive": {
+        "label": "계속 유지",
+        "description": "압축하지 않음; 이득이 없어질 때까지 갱신"
+      },
+      "compact": {
+        "label": "압축",
+        "description": "프롬프트가 연결 압축 임계값에 도달하면 첫 판단 시점에 압축"
+      }
+    }
+  },
+  "providers.cacheWarmingCompactPercent": {
+    "label": "캐시 연결 압축 비율",
+    "description": "긴 도구 호출을 압축으로 이을 수 있게 되는 프롬프트의 컨텍스트 창 점유율; 이 값과 토큰 한도 중 낮은 쪽 적용"
+  },
+  "providers.cacheWarmingCompactTokens": {
+    "label": "캐시 연결 압축 토큰",
+    "description": "긴 도구 호출을 압축으로 이을 수 있게 되는 프롬프트 토큰 수; 이 값과 창 비율 중 낮은 쪽 적용",
+    "options": {
+      "50000": "50K 토큰",
+      "100000": "100K 토큰",
+      "150000": "150K 토큰",
+      "200000": "200K 토큰",
+      "300000": "300K 토큰"
+    }
+  },
+  "providers.webKeyless": {
+    "label": "키 없는 웹 서비스",
+    "description": "웹 검색·URL 읽기가 사용자 자격 증명 없이 외부 서비스를 쓰도록 허용: 키 없는 Parallel, Exa, Firecrawl, Keenable, Perplexity, Jina 리더, 스크래핑 엔진(Startpage, DuckDuckGo, Ecosia, Google, Mojeek, Hacker News). 끄면 설정한 서비스만 사용."
+  },
+  "codexResets.autoRedeem5h": {
+    "label": "Codex 저장 리셋 자동 사용 (5시간)",
+    "description": "저장된 Codex 리셋을 5시간 전용 차단과, 가장 찬 대화 창이 5시간인 만료 임박 크레딧에 사용. unset은 쓰기 전에 묻고 묻지 않고는 쓰지 않음; yes는 묻지 않고 사용; no는 사용하지 않음.",
+    "options": {
+      "unset": {
+        "label": "미설정",
+        "description": "쓰기 전에 물음; 묻지 않고는 쓰지 않음."
+      },
+      "yes": {
+        "label": "예",
+        "description": "조건이 맞는 저장 리셋을 묻지 않고 사용."
+      },
+      "no": {
+        "label": "아니요",
+        "description": "이 창에는 저장 리셋을 쓰지 않음."
+      }
+    }
+  },
+  "codexResets.autoRedeemWeekly": {
+    "label": "Codex 저장 리셋 자동 사용 (주간)",
+    "description": "저장된 Codex 리셋을 주간 차단과, 가장 찬 대화 창이 주간인 만료 임박 크레딧에 사용. 짧은 429 대기로만 알려진 차단은 두 Codex 창이 모두 필요. unset은 쓰기 전에 묻고 묻지 않고는 쓰지 않음; yes는 묻지 않고 사용; no는 사용하지 않음.",
+    "options": {
+      "unset": {
+        "label": "미설정",
+        "description": "쓰기 전에 물음; 묻지 않고는 쓰지 않음."
+      },
+      "yes": {
+        "label": "예",
+        "description": "조건이 맞는 저장 리셋을 묻지 않고 사용."
+      },
+      "no": {
+        "label": "아니요",
+        "description": "이 창에는 저장 리셋을 쓰지 않음."
+      }
+    }
+  },
+  "codexResets.expirySalvage": {
+    "label": "Codex 리셋 만료 전 사용",
+    "description": "대화 창이 소진되지 않았어도 곧 만료될 저장 Codex 리셋을 사용(전체 리셋은 남은 주간 여유를 버리고 창을 다시 시작). 끄면 자동 사용은 소진·차단된 계정 복구에만 쓰이고, 만료 임박 크레딧은 5분 마지막 기회를 포함해 그대로 소멸."
+  },
+  "claudeResets.autoRedeem5h": {
+    "label": "Claude 저장 리셋 자동 사용 (5시간)",
+    "description": "Claude Cedar·Juniper 리셋을 5시간 전용 차단과, 적용되는 가장 찬 한도가 5시간인 만료 임박 지급분에 사용. unset은 쓰기 전에 묻고 묻지 않고는 쓰지 않음; yes는 묻지 않고 사용; no는 사용하지 않음.",
+    "options": {
+      "unset": {
+        "label": "미설정",
+        "description": "쓰기 전에 물음; 묻지 않고는 쓰지 않음."
+      },
+      "yes": {
+        "label": "예",
+        "description": "조건이 맞는 저장 리셋을 묻지 않고 사용."
+      },
+      "no": {
+        "label": "아니요",
+        "description": "이 창에는 저장 리셋을 쓰지 않음."
+      }
+    }
+  },
+  "claudeResets.autoRedeemWeekly": {
+    "label": "Claude 저장 리셋 자동 사용 (주간)",
+    "description": "Claude Cedar 리셋을 주간·모델 범위 차단과, 적용되는 가장 찬 한도가 주간인 만료 임박 지급분에 사용. unset은 쓰기 전에 묻고 묻지 않고는 쓰지 않음; yes는 묻지 않고 사용; no는 사용하지 않음.",
+    "options": {
+      "unset": {
+        "label": "미설정",
+        "description": "쓰기 전에 물음; 묻지 않고는 쓰지 않음."
+      },
+      "yes": {
+        "label": "예",
+        "description": "조건이 맞는 저장 리셋을 묻지 않고 사용."
+      },
+      "no": {
+        "label": "아니요",
+        "description": "이 창에는 저장 리셋을 쓰지 않음."
+      }
+    }
+  },
+  "claudeResets.autoRedeemFable": {
+    "label": "Claude Fable 리셋 자동 사용",
+    "description": "Fable 주간 사용량과 5시간 창을 복구하는 Claude Fable 출시 리셋을 사용. 이 리셋은 이 설정만 적용. unset은 쓰기 전에 묻고 묻지 않고는 쓰지 않음; yes는 묻지 않고 사용; no는 사용하지 않음.",
+    "options": {
+      "unset": {
+        "label": "미설정",
+        "description": "쓰기 전에 물음; 묻지 않고는 쓰지 않음."
+      },
+      "yes": {
+        "label": "예",
+        "description": "조건이 맞는 저장 리셋을 묻지 않고 사용."
+      },
+      "no": {
+        "label": "아니요",
+        "description": "이 창에는 저장 리셋을 쓰지 않음."
+      }
+    }
+  },
+  "speech.cloud": {
+    "label": "클라우드 음성 출력",
+    "description": "modelRoles.speech와 그 폴백에 설정된 클라우드 음성 모델(openai-speech/xai-tts)로 읽어 주며, 읽는 구간마다 해당 엔드포인트로 전송. 끄면 로컬 Phonon으로만 읽음"
+  },
+  "live.endpoint": {
+    "label": "라이브 엔드포인트",
+    "description": "Codex 대신 라이브 음성에 쓸 OpenAI Realtime WebRTC 호환 서버의 기본 URL(예: http://127.0.0.1:8080/v1); 비우면 Codex 사용"
+  },
+  "live.apiKey": {
+    "label": "라이브 엔드포인트 API 키",
+    "description": "라이브 엔드포인트에만 보내는 Bearer 키: 값 그대로, 환경 변수 이름, 또는 !명령"
   }
 }

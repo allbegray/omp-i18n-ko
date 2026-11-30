@@ -88,6 +88,20 @@ describe("planPatches + applyPatches", () => {
     expect(ui.description).toBe("Press ⎋ to leave");
     expect(ui.options[0].label).toBe("5 minutes");
   });
+
+  test("an enum without ui.options gets a Korean option list, removed again on off", () => {
+    const ui: Record<string, unknown> = { label: "Interrupt Mode" };
+    const patches = planPatches([{ id: "interruptMode", ui, enumValues: ["immediate", "wait"] }], {
+      interruptMode: { options: { immediate: { label: "즉시", description: "바로 중단" } } },
+    });
+    applyPatches(patches, true);
+    expect(ui.options).toEqual([
+      { value: "immediate", label: "즉시(immediate)", description: "바로 중단" },
+      { value: "wait", label: "wait" },
+    ]);
+    applyPatches(patches, false);
+    expect("options" in ui).toBe(false);
+  });
 });
 
 describe("annotateValueLabel", () => {

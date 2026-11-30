@@ -25,7 +25,11 @@
   },
   "bash.direnv": {
     "label": "direnv 자동 로드",
-    "description": "저장소의 direnv/devenv `.envrc`를 bash 세션에 자동 로드해 devenv 도구·환경 변수를 수동 `direnv exec` 없이 사용. direnv 허용 목록 준수: `direnv allow`하지 않은 `.envrc`는 실행하지 않음"
+    "description": "저장소의 direnv/devenv `.envrc`를 bash 세션에 자동 로드해 devenv 도구·환경 변수를 수동 `direnv exec` 없이 사용. direnv 허용 목록 준수: `direnv allow`하지 않은 `.envrc`는 실행하지 않음",
+    "options": {
+      "auto": "자동",
+      "off": "끔"
+    }
   },
   "bash.direnvLoadTimeoutMs": {
     "label": "direnv 로드 타임아웃 (ms)",
@@ -69,7 +73,17 @@
   },
   "python.kernelMode": {
     "label": "Python 커널 모드",
-    "description": "eval 호출 간 IPython 커널 유지 또는 매번 새로 시작"
+    "description": "eval 호출 간 IPython 커널 유지 또는 매번 새로 시작",
+    "options": {
+      "session": {
+        "label": "세션",
+        "description": "세션 동안 커널 하나 유지"
+      },
+      "per-call": {
+        "label": "호출마다",
+        "description": "호출마다 새 커널"
+      }
+    }
   },
   "python.interpreter": {
     "label": "Python 인터프리터",

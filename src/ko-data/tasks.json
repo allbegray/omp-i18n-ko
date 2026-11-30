@@ -298,11 +298,11 @@
     "description": "사용자 메시지로 제목 없는 세션의 이름을 짓는 주체",
     "options": {
       "fork": {
-        "label": "Fork",
+        "label": "포크",
         "description": "세션 모델로 답변의 곁가지 턴 실행: 프롬프트 캐시 재사용, 카드 아이콘 추가 (기본)"
       },
       "tiny": {
-        "label": "Tiny",
+        "label": "소형",
         "description": "title 모델 역할만 사용; 카드 없는 일반 제목"
       }
     }

@@ -32,16 +32,16 @@ export interface SettingTranslation {
 export type SettingsTranslations = Record<string, SettingTranslation>;
 
 /**
- * One string swap. `original` is the host's own property descriptor (absent
- * when the value comes from the prototype); keeping the descriptor, not the
- * string, lets a host getter (descriptions that format key hints) come back
- * intact on `/ko off`.
+ * One property swap. `original` is the host's own property descriptor
+ * (absent when the value comes from the prototype or did not exist); keeping
+ * the descriptor, not the value, lets a host getter (descriptions that format
+ * key hints) come back intact on `/ko off`, and an added property go away.
  */
 export interface Patch {
   target: AnyRecord;
-  key: "label" | "description";
+  key: "label" | "description" | "options";
   original: PropertyDescriptor | undefined;
-  ko: string;
+  ko: unknown;
 }
 
 // Shared through a global symbol, not a module variable: omp may give each
@@ -102,7 +102,28 @@ export function planPatches(settings: Iterable<unknown>, data: SettingsTranslati
       if (!translation) continue;
       addPatch(patches, ui, "label", translation.label);
       addPatch(patches, ui, "description", translation.description);
-      if (!translation.options || !Array.isArray(ui.options)) continue;
+      if (!translation.options) continue;
+      if (!("options" in ui)) {
+        // An enum without `ui.options` shows its raw values. Giving it an
+        // option list turns the row into a menu of Korean labels; the values
+        // and their validation stay the host's.
+        const values = (setting as AnyRecord).enumValues;
+        if (!Array.isArray(values) || !values.some(v => translation.options![String(v)])) continue;
+        const options = values.map(raw => {
+          const value = String(raw);
+          const entry = translation.options![value];
+          const label = typeof entry === "string" ? entry : entry?.label;
+          const description = typeof entry === "object" ? entry.description : undefined;
+          return {
+            value: raw,
+            label: typeof label === "string" ? annotateValueLabel(value, label) : value,
+            ...(typeof description === "string" ? { description } : {}),
+          };
+        });
+        patches.push({ target: ui, key: "options", original: undefined, ko: options });
+        continue;
+      }
+      if (!Array.isArray(ui.options)) continue;
       for (const option of ui.options as unknown[]) {
         if (!option || typeof option !== "object") continue;
         const raw = (option as AnyRecord).value;

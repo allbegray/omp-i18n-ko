@@ -16,6 +16,7 @@ omp 19 호환 릴리즈. 번역 기준: **omp v18.11.1**, 로드 확인: **omp v
 - 레지스트리 import를 별도 확장 진입점(`src/settings-extension.ts`)으로 분리. omp 내부 경로가 바뀌어도 슬래시 메뉴 번역은 계속 로드됨.
 - `ko-data`를 omp v19.3.0 레지스트리에 맞춤: 새 설정 101개와 새 옵션 번역 추가, 없어지거나 이름이 바뀐 키 14개 제거. 제품·도구 이름(Bash, LSP, Exa 등)과 샘플링 파라미터는 영어 유지.
 - 키 안내 글리프(⎋, ⇥)가 들어간 설명처럼 게터로 정의된 문구도 교체되도록 수정(`Object.defineProperty`, `/ko off`에 원래 게터 복원).
+- 옵션 목록 없이 원래 값(`all`, `one-at-a-time`, `rewind` 등)만 보이던 enum 설정 17개에 한국어 옵션 목록 추가. 해당 행은 Enter로 값을 순환하는 대신 메뉴에서 고르는 방식으로 바뀜. 그 밖에 `update.channel`, `title.generator` 등 일부 옵션 라벨 번역.
 
 ### 제거
 

@@ -9,15 +9,45 @@
   },
   "steeringMode": {
     "label": "스티어링 모드",
-    "description": "에이전트 작업 중 대기 메시지를 처리하는 방식"
+    "description": "에이전트 작업 중 대기 메시지를 처리하는 방식",
+    "options": {
+      "all": {
+        "label": "모두",
+        "description": "대기 중인 조종 메시지를 한 번에 전달"
+      },
+      "one-at-a-time": {
+        "label": "하나씩",
+        "description": "조종 메시지를 하나씩 전달"
+      }
+    }
   },
   "followUpMode": {
     "label": "후속 메시지 모드",
-    "description": "턴 완료 후 후속 메시지를 소진하는 방식"
+    "description": "턴 완료 후 후속 메시지를 소진하는 방식",
+    "options": {
+      "all": {
+        "label": "모두",
+        "description": "대기 중인 후속 메시지를 한 번에 전달"
+      },
+      "one-at-a-time": {
+        "label": "하나씩",
+        "description": "후속 메시지를 하나씩 전달"
+      }
+    }
   },
   "interruptMode": {
     "label": "중단 모드",
-    "description": "스티어링 메시지가 도구 실행을 중단하는 시점"
+    "description": "스티어링 메시지가 도구 실행을 중단하는 시점",
+    "options": {
+      "immediate": {
+        "label": "즉시",
+        "description": "조종 메시지가 실행 중인 도구를 바로 중단"
+      },
+      "wait": {
+        "label": "대기",
+        "description": "실행 중인 도구가 끝난 뒤 반영"
+      }
+    }
   },
   "tui.vimMode": {
     "label": "Vim 편집 모드",
@@ -75,7 +105,21 @@
   },
   "doubleEscapeAction": {
     "label": "⎋ 두 번 동작",
-    "description": "빈 에디터에서 ⎋를 두 번 누르면: 트랜스크립트 되감기 선택기 열기, 세션 트리 열기, 또는 아무것도 안 함"
+    "description": "빈 에디터에서 ⎋를 두 번 누르면: 트랜스크립트 되감기 선택기 열기, 세션 트리 열기, 또는 아무것도 안 함",
+    "options": {
+      "rewind": {
+        "label": "되감기",
+        "description": "트랜스크립트 되감기 선택기 열기"
+      },
+      "tree": {
+        "label": "트리",
+        "description": "세션 트리 열기"
+      },
+      "none": {
+        "label": "없음",
+        "description": "아무것도 안 함"
+      }
+    }
   },
   "input.bareExitOnEmptySession": {
     "label": "빈 세션 단독 종료어",
@@ -87,7 +131,14 @@
   },
   "treeFilterMode": {
     "label": "세션 트리 필터",
-    "description": "세션 트리를 열 때 기본 필터 모드"
+    "description": "세션 트리를 열 때 기본 필터 모드",
+    "options": {
+      "default": "기본",
+      "no-tools": "도구 제외",
+      "user-only": "사용자 메시지만",
+      "labeled-only": "라벨 붙은 항목만",
+      "all": "전체"
+    }
   },
   "autocompleteMaxVisible": {
     "label": "자동완성 항목",
@@ -174,8 +225,8 @@
     "label": "업데이트 채널",
     "description": "omp update와 시작 업데이트 확인이 쓰는 채널",
     "options": {
-      "stable": "Stable",
-      "canary": "Canary"
+      "stable": "안정",
+      "canary": "카나리"
     }
   },
   "marketplace.autoUpdate": {
@@ -236,11 +287,19 @@
   },
   "completion.notify": {
     "label": "완료 알림",
-    "description": "에이전트가 턴을 끝내면 알림"
+    "description": "에이전트가 턴을 끝내면 알림",
+    "options": {
+      "on": "켬",
+      "off": "끔"
+    }
   },
   "error.notify": {
     "label": "오류 알림",
-    "description": "에이전트가 오류로 멈추면 알림"
+    "description": "에이전트가 오류로 멈추면 알림",
+    "options": {
+      "on": "켬",
+      "off": "끔"
+    }
   },
   "ask.timeout": {
     "label": "ask 타임아웃",
@@ -255,7 +314,11 @@
   },
   "ask.notify": {
     "label": "ask 알림",
-    "description": "ask 도구가 입력을 기다릴 때 알림"
+    "description": "ask 도구가 입력을 기다릴 때 알림",
+    "options": {
+      "on": "켬",
+      "off": "끔"
+    }
   },
   "recap.enabled": {
     "label": "유휴 리캡",
@@ -480,7 +543,11 @@
   },
   "pty.notify": {
     "label": "콘솔 알림",
-    "description": "대화형 콘솔(bash `pty`)이 입력을 기다리면 알림"
+    "description": "대화형 콘솔(bash `pty`)이 입력을 기다리면 알림",
+    "options": {
+      "on": "켬",
+      "off": "끔"
+    }
   },
   "session.worktreeScope": {
     "label": "재개 워크트리 범위",

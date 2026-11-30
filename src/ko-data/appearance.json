@@ -236,15 +236,15 @@
         "description": "클래식 ⠋⠙⠹ 스윕 (기본)"
       },
       "pulse": {
-        "label": "Pulse",
+        "label": "펄스",
         "description": "달이 ○◑●로 차오른 뒤 비워짐"
       },
       "dots": {
-        "label": "Dots",
+        "label": "점",
         "description": "단일 점 순환"
       },
       "line": {
-        "label": "Line",
+        "label": "선",
         "description": "braille 미지원 폰트용 ASCII 라인 (- \\ | /)"
       },
       "centered": {
@@ -255,7 +255,12 @@
   },
   "tui.hyperlinks": {
     "label": "터미널 하이퍼링크",
-    "description": "경로·URL을 OSC 8 하이퍼링크로 감싸 클릭 열기 (auto: 지원 감지, off: 안 함, always: 항상)"
+    "description": "경로·URL을 OSC 8 하이퍼링크로 감싸 클릭 열기 (auto: 지원 감지, off: 안 함, always: 항상)",
+    "options": {
+      "off": "끔",
+      "auto": "자동",
+      "always": "항상"
+    }
   },
   "tui.mouse": {
     "label": "마우스 클릭 포커스",
@@ -346,7 +351,7 @@
         "description": "Nerd Font 심볼 프리셋이 렌더되는 곳엔 Nerd Font 글리프, 아니면 이모지 (기본)"
       },
       "emoji": {
-        "label": "Emoji",
+        "label": "이모지",
         "description": "항상 이모지"
       },
       "boring": {

@@ -1,7 +1,16 @@
 {
   "edit.mode": {
     "label": "편집 모드",
-    "description": "편집 도구 변형 선택 (replace, patch, hashline, apply_patch)"
+    "description": "편집 도구 변형 선택 (replace, patch, hashline, apply_patch)",
+    "options": {
+      "apply_patch": "apply_patch 형식",
+      "hashline": "해시라인",
+      "patch": "패치",
+      "replace": "치환",
+      "sloppy": "느슨한 치환",
+      "magic": "매직",
+      "none": "없음"
+    }
   },
   "edit.fuzzyMatch": {
     "label": "퍼지 매칭",

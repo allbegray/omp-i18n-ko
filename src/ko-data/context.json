@@ -378,7 +378,17 @@
   },
   "ttsr.contextMode": {
     "label": "TTSR 컨텍스트 모드",
-    "description": "TTSR 발동 시 부분 출력 처리 방식"
+    "description": "TTSR 발동 시 부분 출력 처리 방식",
+    "options": {
+      "discard": {
+        "label": "버림",
+        "description": "발동 시 부분 출력을 버림"
+      },
+      "keep": {
+        "label": "유지",
+        "description": "발동 시 부분 출력을 유지"
+      }
+    }
   },
   "ttsr.interruptMode": {
     "label": "TTSR 중단 모드",
@@ -404,7 +414,17 @@
   },
   "ttsr.repeatMode": {
     "label": "TTSR 반복 모드",
-    "description": "규칙 반복 방식: 세션당 1회 또는 메시지 간격 후"
+    "description": "규칙 반복 방식: 세션당 1회 또는 메시지 간격 후",
+    "options": {
+      "once": {
+        "label": "한 번",
+        "description": "세션당 1회"
+      },
+      "after-gap": {
+        "label": "간격 후 반복",
+        "description": "메시지 간격이 지나면 다시 적용"
+      }
+    }
   },
   "ttsr.repeatGap": {
     "label": "TTSR 반복 간격",

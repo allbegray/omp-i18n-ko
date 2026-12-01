@@ -365,7 +365,7 @@ export default function ompI18nKo(pi: ExtensionPiLike): void {
           notifyOn(
             ctx,
             size > 0
-              ? `한국어 UI: ${enabled ? "켜짐" : "꺼짐"} · 번역 ${size}개 · ${settingsText} · 번역 기준 omp v18.11.1`
+              ? `한국어 UI: ${enabled ? "켜짐" : "꺼짐"} · 번역 ${size}개 · ${settingsText} · 번역 기준 omp v19.4.0`
               : "한국어 UI: 번역 테이블 없음 (translations.json 로드 실패)",
           );
           return;

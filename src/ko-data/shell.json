@@ -33,7 +33,7 @@
   },
   "bash.direnvLoadTimeoutMs": {
     "label": "direnv 로드 타임아웃 (ms)",
-    "description": "첫 `direnv export` 최대 대기(차가운 devenv 셸은 느릴 수 있음); 타임아웃 시 direnv 환경 없이 세션 실행"
+    "description": "내장 .envrc 평가 최대 대기(차가운 devenv 셸은 느릴 수 있음); 타임아웃 시 direnv 환경 없이 세션 실행"
   },
   "shellMinimizer.enabled": {
     "label": "셸 출력 압축",

@@ -645,7 +645,7 @@
   },
   "browser.webkit": {
     "label": "WebKit 브라우저",
-    "description": "엔진이 설치돼 있으면 관리형 Chromium 대신 omp 자체 헤드리스 WebKit 엔진으로 브라우저 탭 열기(브라우저가 없으면 Chrome for Testing보다 먼저 ~/.o2/lib/abkit에 다운로드; Browser WebKit Path 참고). 엔진에 뷰어가 없는 환경의 보이는 브라우저와 엔진이 시작하지 못한 탭은 Chromium으로 엶. 명시적 app, 릴레이, Browser CDP URL, Tern, cmux가 우선; app \"chromium\"으로 개별 open만 제외. PI_BROWSER_WEBKIT=0 또는 1로 재정의."
+    "description": "엔진이 설치돼 있으면 관리형 Chromium 대신 omp 자체 헤드리스 WebKit 엔진으로 브라우저 탭 열기(브라우저가 없으면 Chrome for Testing보다 먼저 ~/.o2/lib/abkit에 다운로드; 브라우저 WebKit 경로 참고). 엔진에 뷰어가 없는 환경의 보이는 브라우저와 엔진이 시작하지 못한 탭은 Chromium으로 엶. 명시적 app, 릴레이, 브라우저 CDP URL, Tern, cmux가 우선; app \"chromium\"으로 개별 open만 제외. PI_BROWSER_WEBKIT=0 또는 1로 재정의."
   },
   "browser.webkitPath": {
     "label": "브라우저 WebKit 경로",

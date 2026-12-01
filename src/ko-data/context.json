@@ -9,7 +9,7 @@
   },
   "contextPromotion.enabled": {
     "label": "컨텍스트 자동 승격",
-    "description": "컨텍스트 오버플로 시 압축 대신 모델의 contextPromotionTarget으로 승격. 재시도 폴백 전환은 '모델 폴백 재시도'가 제어"
+    "description": "컨텍스트 오버플로 시 압축 대신 모델의 contextPromotionTarget으로 승격. 재시도 폴백 전환은 '재시도 모델 폴백'이 제어"
   },
   "extendedContext": {
     "label": "확장 컨텍스트",
@@ -33,7 +33,7 @@
     "options": {
       "remote": {
         "label": "서버 압축",
-        "description": "활성 경로가 지원하면 제공자 네이티브 서버 압축 사용(OpenAI Responses compact, Anthropic compaction 베타)"
+        "description": "활성 경로가 지원하면 제공자 네이티브 서버 압축 사용(OpenAI Responses compact, Bedrock 포함 Anthropic compaction 베타)"
       },
       "snapcompact": {
         "label": "Snapcompact",
@@ -55,11 +55,11 @@
   },
   "compaction.thresholdPercent": {
     "label": "압축 임계값",
-    "description": "컨텍스트 유지 비율 임계값; '기본'을 고르면 기존 예약 기반 동작",
+    "description": "컨텍스트 유지 비율 임계값; '기본'을 고르면 기존 예비분 기반 동작",
     "options": {
       "default": {
         "label": "기본",
-        "description": "레거시 예비 기반 임계값"
+        "description": "창에서 예비분을 뺀 값 (최대 690K 토큰)"
       },
       "10": {
         "description": "매우 이른 유지보수"
@@ -109,37 +109,37 @@
       },
       "25000": {
         "label": "25K 토큰",
-        "description": "200K 윈도우의 1/8"
+        "description": "200K 창의 1/8"
       },
       "50000": {
         "label": "50K 토큰",
-        "description": "200K 윈도우의 1/4"
+        "description": "200K 창의 1/4"
       },
       "100000": {
         "label": "100K 토큰",
-        "description": "200K 윈도우의 1/2"
+        "description": "200K 창의 1/2"
       },
       "150000": {
         "label": "150K 토큰",
-        "description": "200K 윈도우의 3/4"
+        "description": "200K 창의 3/4"
       },
       "200000": {
         "label": "200K 토큰",
-        "description": "표준 컨텍스트 윈도우 전체"
+        "description": "표준 컨텍스트 창 전체"
       },
       "300000": {
         "label": "300K 토큰",
-        "description": "큰 컨텍스트 윈도우"
+        "description": "큰 컨텍스트 창"
       },
       "500000": {
         "label": "500K 토큰",
-        "description": "아주 큰 컨텍스트 윈도우"
+        "description": "아주 큰 컨텍스트 창"
       }
     }
   },
   "compaction.handoffSaveToDisk": {
     "label": "핸드오프 문서 저장",
-    "description": "자동 핸드오프 흐름의 생성 핸드오프 문서를 markdown 파일로 저장"
+    "description": "자동 핸드오프 흐름의 생성 핸드오프 문서를 Markdown 파일로 저장"
   },
   "compaction.remoteStreamingV2Enabled": {
     "label": "원격 압축 V2",
@@ -147,7 +147,7 @@
   },
   "compaction.asyncEnabled": {
     "label": "비동기 압축",
-    "description": "컨텍스트가 임계값에 가까워지면 백그라운드에서 미리 요약하고 임계값을 넘으면 준비된 결과를 이어 붙임"
+    "description": "컨텍스트가 임계값에 가까워지면 백그라운드에서 선제 요약하고 임계값을 넘으면 준비된 결과를 이어 붙임"
   },
   "compaction.idleEnabled": {
     "label": "유휴 압축",
@@ -170,7 +170,7 @@
   },
   "compaction.idleTimeoutSeconds": {
     "label": "유휴 압축 지연",
-    "description": "유휴 후 압축까지 대기 초",
+    "description": "유휴 후 압축까지 대기 초; 1시간 프롬프트 캐시에서는 대신 캐시 만료 직전에 압축",
     "options": {
       "60": "1분",
       "120": "2분",
@@ -186,7 +186,7 @@
   },
   "compaction.dropUseless": {
     "label": "무의미 결과 제거",
-    "description": "컨텍스트상 무의미(일치 없음, 시간 초과)로 표시된 도구 결과를 소비 후 제거 (캐시 인지)"
+    "description": "컨텍스트상 무의미(일치 없음, 시간 초과된 대기)로 표시된 도구 결과를 소비 후 제거 (캐시 인지)"
   },
   "snapcompact.systemPrompt": {
     "label": "Snapcompact 시스템 프롬프트",
@@ -212,14 +212,14 @@
   },
   "tools.format": {
     "label": "도구 호출 모드",
-    "description": "도구를 모델에 노출하는 방식. 자동=제공자 네이티브 도구 호출(미지원 모델은 GLM 소유 방언으로 폴백). Native=네이티브 강제; 나머지는 해당 소유 방언 강제.",
+    "description": "도구를 모델에 노출하는 방식. 자동=제공자 네이티브 도구 호출(미지원 모델은 GLM 자체 방언으로 폴백). 네이티브=네이티브 강제; 나머지는 해당 자체 방언 강제.",
     "options": {
       "auto": {
         "label": "자동",
         "description": "모델이 미지원으로 알려진 경우가 아니면 네이티브 도구 호출 사용."
       },
       "native": {
-        "label": "Native",
+        "label": "네이티브",
         "description": "제공자 네이티브 도구 호출 사용."
       },
       "glm": {
@@ -270,7 +270,7 @@
   },
   "snapcompact.shape": {
     "label": "Snapcompact 프레임",
-    "description": "Snapcompact이 텍스트를 인쇄하는 프레임 모양(압축 아카이브·인라인 이미징). 자동=현재 모델에 맞춘 모양.",
+    "description": "Snapcompact이 텍스트를 인쇄하는 프레임 모양(압축 아카이브·인라인 이미징). 자동=현재 모델에 맞춘 모양. 이미징에는 텍스트를 다룰 수 있는 폰트가 하나 설치되어 있어야 함.",
     "options": {
       "auto": {
         "label": "자동",
@@ -278,7 +278,7 @@
       },
       "8x8r-bw": {
         "label": "8x8 반복, 검정",
-        "description": "unscii 정사각 셀, 검정 잉크; 각 줄을 두 번 인쇄하고 사본은 옅은 하이라이트 띠에 표시."
+        "description": "정사각 셀, 검정 잉크; 각 줄을 반복 인쇄하고 옅은 하이라이트 띠에 표시."
       },
       "8x8r-sent": {
         "label": "8x8 반복, 문장 색조",
@@ -286,27 +286,27 @@
       },
       "8x8u-bw": {
         "label": "8x8, 검정",
-        "description": "일반 unscii 정사각 셀, 줄 1회 인쇄, 검정 잉크."
+        "description": "정사각 셀, 줄 1회 인쇄, 검정 잉크."
       },
       "8x8u-sent": {
         "label": "8x8, 문장 색조",
-        "description": "일반 unscii 정사각 셀에 문장 색조 잉크."
+        "description": "정사각 셀에 문장 색조 잉크."
       },
       "6x6u-bw": {
         "label": "6x6 고밀도, 검정",
-        "description": "unscii를 6x6으로 압축; 읽을 수 있는 가장 조밀한 셀, 최소 프레임. 검정 잉크."
+        "description": "고밀도 6x6 셀로 프레임당 더 많은 문자 수용; 검정 잉크."
       },
       "6x6u-sent": {
         "label": "6x6 고밀도, 문장 색조",
-        "description": "문장 색조 잉크를 쓰는 가장 조밀한 셀."
+        "description": "가장 조밀한 셀, 문장 색조 잉크."
       },
       "11on16-bw": {
-        "label": "8x13, 11px 자간, 검정",
-        "description": "11x16 셀에 8x13 글리프; 글자 겹침 방지용 자간 추가. Anthropic 기본."
+        "label": "11x16, 자간 확대, 검정",
+        "description": "문자 사이 간격을 더한 11x16 셀. Anthropic 기본."
       },
       "5x8-bw": {
         "label": "5x8 레거시, 검정",
-        "description": "원본 X.org 5x8 글리프를 2576px 프레임에; 검정 잉크."
+        "description": "2576px 프레임의 원본 5x8 그리드, 검정 잉크."
       },
       "5x8-sent": {
         "label": "5x8 레거시, 문장 색조",
@@ -314,23 +314,23 @@
       },
       "6x12-dim": {
         "label": "6x12, 기능어 흐림",
-        "description": "X.org 6x12 글리프, 검정 잉크, 기능어는 회색으로 흐림."
+        "description": "6x12 셀, 검정 잉크, 기능어는 회색으로 흐림."
       },
       "8on16-bw": {
-        "label": "8x13, 16px 행간, 검정",
-        "description": "8x16 셀에 8x13 글리프(행간 추가), 검정 잉크."
+        "label": "8x16, 검정",
+        "description": "행 간격을 더한 8x16 셀, 검정 잉크."
       },
       "8on22-bw": {
-        "label": "8x13, 22px 행간, 검정",
-        "description": "8x22 셀에 8x13 글리프; 행 밀집 방지용 행간 추가. OpenAI/Google 기본."
+        "label": "8x22, 행 간격 확대, 검정",
+        "description": "행이 몰리지 않도록 행 간격을 더한 8x22 셀. OpenAI/Google 기본."
       },
       "8x13-bw": {
         "label": "8x13, 검정",
-        "description": "X.org 8x13 글리프, 검정 잉크."
+        "description": "8x13 셀, 검정 잉크."
       },
       "doc-8on16-bw": {
         "label": "문서 8on16, 검정",
-        "description": "16px 행간에 8x13 글리프로 단어 단위 줄바꿈한 신문 2단, 검정 잉크."
+        "description": "8x16 셀을 단어 단위로 줄바꿈한 2단 구성, 검정 잉크."
       },
       "doc-8on16-sent": {
         "label": "문서 8on16, 문장 색조",
@@ -340,19 +340,15 @@
         "label": "문서 8on16, 문장 색조 + 기능어 흐림",
         "description": "2단 문서 레이아웃, 문장 색조 잉크, 기능어는 회색 흐림."
       },
-      "silver16-bw": {
-        "label": "Silver 16, CJK",
-        "description": "CJK 등 비라틴 텍스트용 16px 그리드에 내장 Silver 트루타입 폰트."
-      },
       "cjk16-bw": {
         "label": "CJK 16x22, 검정",
-        "description": "줄 간격을 더 둔 16px 폭 셀. 전각 문자 하나가 셀 하나를 씀."
+        "description": "행 간격을 더한 16px 폭 셀. 전각 문자 하나가 셀 하나를 씀."
       }
     }
   },
   "branchSummary.enabled": {
     "label": "브랜치 요약",
-    "description": "브랜치를 떠날 때 요약 프롬프트"
+    "description": "브랜치를 떠날 때 요약 여부 확인"
   },
   "ttsr.enabled": {
     "label": "TTSR",
@@ -446,7 +442,7 @@
     "description": "완전히 무시할 규칙 이름 (기본 제공·사용자 규칙 모두 적용)"
   },
   "compaction.handoffTimeoutSeconds": {
-    "label": "핸드오프 제한 시간",
+    "label": "핸드오프 타임아웃",
     "description": "핸드오프 문서 생성에 허용하는 초; 넘으면 실패하고 자동 압축이 다음 방법을 시도. 0이면 제한 없음",
     "options": {
       "0": {

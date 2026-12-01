@@ -1,7 +1,7 @@
 {
   "edit.mode": {
     "label": "편집 모드",
-    "description": "편집 도구 변형 선택 (replace, patch, hashline, apply_patch)",
+    "description": "편집 도구 변형 선택 (replace, patch, hashline, apply_patch); magic은 설명한 변경을 빠른 모델이 작성하며 none은 편집 도구를 제거하고 bash는 유지",
     "options": {
       "apply_patch": "apply_patch 형식",
       "hashline": "해시라인",
@@ -111,7 +111,7 @@
   },
   "lsp.enabled": {
     "label": "LSP",
-    "description": "코드 인텔리전스(정의, 참조, 진단, 이름 변경)용 lsp 도구 활성화"
+    "description": "언어 서버 통합: lsp 도구, 쓰기·편집 후 진단, 쓰기 시 포맷 (--no-lsp로 해당 실행에서 끔)"
   },
   "lsp.lazy": {
     "label": "LSP 지연 시작",
@@ -119,7 +119,7 @@
   },
   "lsp.shared": {
     "label": "공유 언어 서버",
-    "description": "데몬 브로커로 프로젝트당 언어 서버 1개를 omp 인스턴스 간 공유 (불가 시 개별 서버로 폴백)"
+    "description": "프로젝트별 데몬 브로커로 언어 서버 시작. 연결마다 자체 서버를 쓰며 같은 프로젝트의 다른 omp 인스턴스가 실행 중이면 해제된 서버가 웜 상태로 남아 다음 연결이 콜드 스타트 없이 재사용 (불가 시 개별 서버로 폴백)"
   },
   "lsp.formatOnWrite": {
     "label": "쓰기 시 포맷",
@@ -135,15 +135,15 @@
   },
   "lsp.diagnosticsDeduplicate": {
     "label": "진단 중복 제거",
-    "description": "파일에서 이미 표시한 편집 후 LSP 진단 억제; 새로 바뀐 것만 표시"
+    "description": "파일에서 이미 표시한 편집 후 LSP 진단 억제; 새롭거나 바뀐 것만 표시"
   },
   "edit.magic.model": {
     "label": "매직 편집 모델",
     "description": "매직 모드 변경을 적용할 모델 선택자 또는 역할 별칭(@slow); 비우면 smol 역할"
   },
   "lsp.requestTimeout": {
-    "label": "요청 제한 시간",
-    "description": "에이전트가 제한 시간을 정하지 않았을 때 언어 서버의 진단·hover 등 응답을 기다릴 초; 편집 후 늦은 진단도 최소 이만큼 대기. 콜드 스타트가 느린 서버면 늘리기. lsp 도구의 timeout 인자로 호출마다 늘리거나 줄일 수 있음",
+    "label": "요청 타임아웃",
+    "description": "에이전트가 타임아웃을 정하지 않았을 때 언어 서버의 진단·hover 등 응답을 기다릴 초; 편집 후 늦은 진단도 최소 이만큼 대기. 콜드 스타트가 느린 서버면 늘리기. lsp 도구의 timeout 인자로 호출마다 늘리거나 줄일 수 있음",
     "options": {
       "10": {
         "label": "10초",

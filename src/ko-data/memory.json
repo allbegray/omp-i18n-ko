@@ -39,7 +39,7 @@
   },
   "mnemopi.dbPath": {
     "label": "Mnemopi DB 경로",
-    "description": "선택적 SQLite DB 경로. 기본: 에이전트 메모리 디렉터리."
+    "description": "선택적 SQLite DB 경로; 앞의 ~는 홈 디렉터리. 기본: 에이전트 메모리 디렉터리."
   },
   "mnemopi.bank": {
     "label": "Mnemopi 뱅크",
@@ -87,7 +87,7 @@
   },
   "mnemopi.polyphonicRecall": {
     "label": "Mnemopi 다성 회상",
-    "description": "그래프·사실·벡터·시간 목소리를 융합해 키워드 일치 없이도 연결된 메모리를 표면화"
+    "description": "그래프·사실·벡터·시간 신호를 융합해 키워드 일치 없이도 연결된 메모리를 찾아냄"
   },
   "mnemopi.enhancedRecall": {
     "label": "Mnemopi 강화 회상",
@@ -115,15 +115,15 @@
   },
   "mnemopi.llmMode": {
     "label": "Mnemopi LLM 모드",
-    "description": "LLM 미사용, 온라인 소형 모델(/models의 TINY 역할, 없으면 @smol), 또는 원격 OpenAI 호환 엔드포인트",
+    "description": "LLM 미사용, 온라인 모델(/models의 MEMORY 역할, 없으면 TINY, 없으면 @smol), 또는 원격 OpenAI 호환 엔드포인트",
     "options": {
       "none": {
         "label": "없음",
         "description": "Mnemopi LLM 기반 추출 비활성"
       },
       "smol": {
-        "label": "온라인 (tiny)",
-        "description": "온라인 tiny 모델 사용(/models의 TINY 역할, 없으면 @smol)"
+        "label": "온라인 (메모리 역할)",
+        "description": "온라인 모델 사용(/models의 MEMORY 역할, 없으면 TINY, 없으면 @smol)"
       },
       "remote": {
         "label": "원격",
@@ -205,32 +205,32 @@
   },
   "mnemopi.recallRelevance": {
     "label": "Mnemopi 회상 관련성",
-    "description": "자동으로 회상한 기억을 넣기 전에 judge 모델 역할에게 작업과 관련 있는지 물음",
+    "description": "자동으로 회상한 메모리를 넣기 전에 judge 모델 역할에게 작업과 관련 있는지 물음",
     "options": {
       "auto": {
         "label": "자동",
-        "description": "네이티브 judge 백엔드가 있을 때만 거름; 아니면 회상한 기억을 모두 넣음"
+        "description": "네이티브 judge 백엔드가 있을 때만 거름; 아니면 회상한 메모리를 모두 넣음"
       },
       "on": {
         "label": "켬",
-        "description": "judge 역할이 해석되는 모델로 거름; 기기 내 judge는 일부 기억에만 제때 답할 수 있음"
+        "description": "judge 역할이 해석되는 모델로 거름; 기기 내 judge는 일부 메모리에만 제때 답할 수 있음"
       },
       "off": {
         "label": "끔",
-        "description": "거르지 않음; 회상한 기억을 모두 넣음"
+        "description": "거르지 않음; 회상한 메모리를 모두 넣음"
       }
     }
   },
   "mnemopi.embeddingQueryPrefix": {
     "label": "Mnemopi 임베딩 쿼리 접두어",
-    "description": "지시 튜닝 임베더(Qwen3-Embedding, E5)용으로 회상 쿼리를 임베딩하기 전에 앞에 붙일 텍스트; 저장된 기억은 그대로 임베딩"
+    "description": "지시 튜닝 임베더(Qwen3-Embedding, E5)용으로 회상 쿼리를 임베딩하기 전에 앞에 붙일 텍스트; 저장된 메모리는 그대로 임베딩"
   },
   "mnemopi.embeddingInputType": {
     "label": "Mnemopi 임베딩 입력 유형",
-    "description": "임베딩 API 요청에 input_type(회상은 query, 저장 기억은 passage) 전송; NVIDIA NIM 비대칭 임베더는 필수"
+    "description": "임베딩 API 요청에 input_type(회상은 query, 저장 메모리는 passage) 전송; NVIDIA NIM 비대칭 임베더는 필수"
   },
   "hindsight.globalScope": {
     "label": "Hindsight 전역 범위",
-    "description": "retain·learn이 scope: global을 받아 프로젝트 태그 없이 기억을 저장하도록 허용해 모든 프로젝트가 회상. 전역 또는 프로젝트별 태그 범위 필요"
+    "description": "retain·learn이 scope: global을 받아 프로젝트 태그 없이 메모리를 저장하도록 허용해 모든 프로젝트가 회상. 전역 또는 프로젝트별 태그 범위 필요"
   }
 }

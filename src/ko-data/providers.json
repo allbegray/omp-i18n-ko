@@ -167,8 +167,8 @@
     }
   },
   "providers.openaiWebsockets": {
-    "label": "OpenAI WebSocket",
-    "description": "OpenAI Codex 모델의 웹소켓 정책(자동은 모델 기본, 켬은 강제, 끔은 비활성)",
+    "label": "OpenAI Codex WebSocket",
+    "description": "OpenAI Codex 모델 전용 웹소켓 정책(자동은 모델 기본, 켬은 강제, 끔은 비활성)",
     "options": {
       "auto": {
         "label": "자동",
@@ -205,8 +205,8 @@
         "description": "가장 저렴한 캐시 쓰기; 유휴 시 짧은 항목 유지를 위해 캐시 워밍과 병용"
       },
       "long": {
-        "label": "길게 (1시간)",
-        "description": "지원 제공자는 TTL 1시간; 쓰기 비용이 높고 활성 실행 중에만 워밍"
+        "label": "길게 (1시간+)",
+        "description": "지원 제공자는 더 긴 TTL(Anthropic/Bedrock 1시간, OpenAI GPT-5.6+ Responses 12시간); 쓰기 비용이 높고 활성 실행 중에만 워밍"
       },
       "none": {
         "label": "끔",
@@ -216,7 +216,7 @@
   },
   "providers.cacheWarming": {
     "label": "캐시 워밍",
-    "description": "프롬프트 캐시 항목 만료 직전에 출력 1토큰 예산으로 마지막 요청 재전송",
+    "description": "프롬프트 캐시 항목 만료 직전에 마지막 요청의 캐시 항목 갱신(Anthropic은 max_tokens 0 사전 워밍; 그 외는 출력 1토큰 재전송)",
     "options": {
       "off": {
         "label": "끔",
@@ -290,24 +290,12 @@
   },
   "live.voice": {
     "label": "라이브 음성",
-    "description": "Codex 기반 실시간 음성 세션의 음성"
+    "description": "실시간 음성 세션의 음성; 커스텀 라이브 엔드포인트는 다른 이름 사용 가능(설정 파일에서 지정)"
   },
   "tts.localVoice": {
     "label": "로컬 TTS 음성",
-    "description": "로컬 TTS 백엔드의 Kokoro 음성(미국/영국, 여/남)",
+    "description": "로컬 TTS 백엔드의 Phonon 음성(미국/영국, 여/남)",
     "options": {
-      "af_heart": "Heart (미국 여성)",
-      "af_bella": "Bella (미국 여성)",
-      "af_nicole": "Nicole (미국 여성)",
-      "af_aoede": "Aoede (미국 여성)",
-      "af_kore": "Kore (미국 여성)",
-      "af_sarah": "Sarah (미국 여성)",
-      "am_michael": "Michael (미국 남성)",
-      "am_fenrir": "Fenrir (미국 남성)",
-      "am_puck": "Puck (미국 남성)",
-      "bf_emma": "Emma (영국 여성)",
-      "bm_george": "George (영국 남성)",
-      "bm_fable": "Fable (영국 남성)",
       "harper": "Harper (미국 여성)",
       "hadley": "Hadley (미국 여성)",
       "delia": "Delia (미국 여성)",
@@ -324,9 +312,14 @@
   },
   "tts.localSpeed": {
     "label": "로컬 TTS 속도",
-    "description": "로컬 TTS 백엔드(tts 도구, omp say) 말하기 속도. 1=보통; 0.5–2.5로 제한",
+    "description": "로컬 TTS 백엔드(tts 도구, omp say) 말하기 속도. 1=보통; 0.8–1.3으로 제한",
     "options": {
-      "1": "1× (보통)"
+      "0.8": "0.8×",
+      "0.9": "0.9×",
+      "1": "1× (보통)",
+      "1.1": "1.1×",
+      "1.2": "1.2×",
+      "1.3": "1.3×"
     }
   },
   "speech.enabled": {
@@ -344,24 +337,12 @@
   },
   "speech.enhanced": {
     "label": "향상된 음성 재작성",
-    "description": "합성 전에 tiny/smol 모델로 어시스턴트 출력을 자연스러운 구어 산문으로 재작성(코드 묘사, 링크·마크다운 제거). 실패 시 기계적 정리로 폴백"
+    "description": "합성 전에 tiny/smol 모델로 어시스턴트 출력을 자연스러운 구어 산문으로 재작성(코드 묘사, 링크·Markdown 제거). 실패 시 기계적 정리로 폴백"
   },
   "speech.voice": {
     "label": "음성 낭독 목소리",
-    "description": "어시스턴트 출력을 소리 내어 읽을 때 쓰는 Kokoro 음성",
+    "description": "어시스턴트 출력을 소리 내어 읽을 때 쓰는 Phonon 음성",
     "options": {
-      "af_heart": "Heart (미국 여성)",
-      "af_bella": "Bella (미국 여성)",
-      "af_nicole": "Nicole (미국 여성)",
-      "af_aoede": "Aoede (미국 여성)",
-      "af_kore": "Kore (미국 여성)",
-      "af_sarah": "Sarah (미국 여성)",
-      "am_michael": "Michael (미국 남성)",
-      "am_fenrir": "Fenrir (미국 남성)",
-      "am_puck": "Puck (미국 남성)",
-      "bf_emma": "Emma (영국 여성)",
-      "bm_george": "George (영국 남성)",
-      "bm_fable": "Fable (영국 남성)",
       "harper": "Harper (미국 여성)",
       "hadley": "Hadley (미국 여성)",
       "delia": "Delia (미국 여성)",
@@ -378,9 +359,14 @@
   },
   "speech.speed": {
     "label": "음성 낭독 속도",
-    "description": "어시스턴트 출력을 소리 내어 읽을 때 말하기 속도. 1=보통; 0.5–2.5로 제한",
+    "description": "어시스턴트 출력을 소리 내어 읽을 때 말하기 속도. 1=보통; 0.8–1.3으로 제한",
     "options": {
-      "1": "1× (보통)"
+      "0.8": "0.8×",
+      "0.9": "0.9×",
+      "1": "1× (보통)",
+      "1.1": "1.1×",
+      "1.2": "1.2×",
+      "1.3": "1.3×"
     }
   },
   "providers.fetch": {
@@ -389,11 +375,7 @@
     "options": {
       "auto": {
         "label": "자동",
-        "description": "우선순위: native > trafilatura > lynx > parallel > firecrawl > jina"
-      },
-      "native": {
-        "label": "네이티브",
-        "description": "프로세스 내장 HTML→Markdown 변환기(항상 사용 가능)"
+        "description": "우선순위: local > parallel > firecrawl > jina"
       },
       "firecrawl": {
         "description": "FIRECRAWL_API_KEY 필요"
@@ -401,14 +383,8 @@
       "jina": {
         "description": "r.jina.ai 리더 사용(JINA_API_KEY 선택)"
       },
-      "lynx": {
-        "description": "lynx 시스템 패키지 필요"
-      },
       "parallel": {
         "description": "PARALLEL_API_KEY 필요"
-      },
-      "trafilatura": {
-        "description": "uv/pip로 자동 설치"
       },
       "local": {
         "label": "로컬",
@@ -418,27 +394,27 @@
   },
   "codexResets.minBlockedMinutes": {
     "label": "Codex 자동 사용 최소 차단",
-    "description": "자연 해제(소진된 5시간·주간 창 중 최신 리셋)가 최소 이 분 이상 남았을 때만 자동 사용(짧은 대기를 아끼려 희소 크레딧을 쓰지 않음). 올리면(예: 360) 5시간 전용 차단 무시."
+    "description": "자연 해제(소진된 5시간·주간 창 중 가장 늦은 리셋)가 최소 이 분 이상 남았을 때만 자동 사용(짧은 대기를 아끼려 희소 크레딧을 쓰지 않음). 올리면(예: 360) 5시간 전용 차단 무시."
   },
   "codexResets.keepCredits": {
     "label": "Codex 자동 사용 예비",
-    "description": "저장 리셋이 이 수 미만이면 자동 사용 안 함(0=마지막 크레딧도 자동 사용 가능). 곧 만료되는 크레딧은 예외; 만료되는 예비 크레딧은 아무것도 보존하지 않음."
+    "description": "저장 리셋을 최소 이 수만큼 남겨둠(0=마지막 크레딧도 자동 사용 가능). 곧 만료되는 크레딧은 예외; 만료되는 예비 크레딧은 아무것도 보존하지 않음."
   },
   "codexResets.salvageHorizonHours": {
-    "label": "Codex 리셋 구조 기한",
-    "description": "자동 사용이 켜져 있을 때 채팅 창 중 하나에 유의미한 사용량이 있으면 만료 이 시간 전에 저장 리셋 사용. 0=조기 구조 비활성; 5분 내 만료 크레딧은 사용량과 무관하게 시도."
+    "label": "Codex 리셋 만료 전 사용 기한",
+    "description": "자동 사용이 켜져 있을 때 두 대화 창 중 하나에 유의미한 사용량이 있으면 만료 이 시간 이내에 저장 리셋 사용. 0=만료 전 사용 비활성; 5분 내 만료 크레딧은 사용량과 무관하게 시도."
   },
   "claudeResets.minBlockedMinutes": {
     "label": "Claude 자동 사용 최소 차단",
-    "description": "자연 해제(소진된 보장 창 중 최신 리셋)가 최소 이 분 이상 남았을 때만 자동 사용. 5시간 전용 리셋은 주간·모델 범위 차단에 쓰이지 않음."
+    "description": "자연 해제(소진된 보장 창 중 가장 늦은 리셋)가 최소 이 분 이상 남았을 때만 자동 사용. 5시간 전용 리셋은 주간·모델 범위 차단에 쓰이지 않음."
   },
   "claudeResets.keepCredits": {
     "label": "Claude 자동 사용 예비",
-    "description": "Claude 리셋을 최소 이 수만큼 남겨둠(0=마지막 적격 리셋도 자동 사용). 예비는 조기 구조에는 적용되지만 5분 내 만료 적격 리셋에는 적용 안 됨."
+    "description": "Claude 리셋을 최소 이 수만큼 남겨둠(0=마지막 적격 리셋도 자동 사용). 예비는 만료 전 사용에는 적용되지만 5분 내 만료 적격 리셋에는 적용 안 됨."
   },
   "claudeResets.salvageHorizonHours": {
-    "label": "Claude 리셋 구조 기한",
-    "description": "자동 사용이 켜져 있을 때 보장 창에 유의미한 사용량이 있으면 만료 이 시간 전에 서버 선택 Cedar 리셋 사용. 0=조기 구조 비활성; 5분 내 만료 적격 Cedar·Juniper 리셋은 사용량·예비와 무관하게 시도. 제공자 한도 요건은 그대로."
+    "label": "Claude 리셋 만료 전 사용 기한",
+    "description": "자동 사용이 켜져 있을 때 보장 창에 유의미한 사용량이 있으면 만료 이 시간 이내에 서버 선택 Cedar 리셋 사용. 0=만료 전 사용 비활성; 5분 내 만료 적격 Cedar·Juniper 리셋은 사용량·예비와 무관하게 시도. 제공자 한도 요건은 그대로."
   },
   "provider.appendOnlyContext": {
     "label": "추가 전용 컨텍스트",
@@ -496,7 +472,7 @@
     "options": {
       "auto": {
         "label": "자동",
-        "description": "갱신 비용이 더 싼 매수 비용 이내면 갱신하고, 이후 큰 프롬프트는 압축하거나 만료되게 둠"
+        "description": "갱신 비용이 더 저렴한 대체 비용 이내면 갱신하고 이후 큰 프롬프트는 압축하거나 만료되게 둠"
       },
       "keepalive": {
         "label": "계속 유지",
@@ -510,7 +486,14 @@
   },
   "providers.cacheWarmingCompactPercent": {
     "label": "캐시 연결 압축 비율",
-    "description": "긴 도구 호출을 압축으로 이을 수 있게 되는 프롬프트의 컨텍스트 창 점유율; 이 값과 토큰 한도 중 낮은 쪽 적용"
+    "description": "긴 도구 호출을 압축으로 이을 수 있게 되는 프롬프트의 컨텍스트 창 점유율; 이 값과 토큰 한도 중 낮은 쪽 적용",
+    "options": {
+      "40": "40%",
+      "50": "50%",
+      "60": "60%",
+      "70": "70%",
+      "80": "80%"
+    }
   },
   "providers.cacheWarmingCompactTokens": {
     "label": "캐시 연결 압축 토큰",
@@ -529,7 +512,7 @@
   },
   "codexResets.autoRedeem5h": {
     "label": "Codex 저장 리셋 자동 사용 (5시간)",
-    "description": "저장된 Codex 리셋을 5시간 전용 차단과, 가장 찬 대화 창이 5시간인 만료 임박 크레딧에 사용. unset은 쓰기 전에 묻고 묻지 않고는 쓰지 않음; yes는 묻지 않고 사용; no는 사용하지 않음.",
+    "description": "저장된 Codex 리셋을 5시간 전용 차단과, 사용률이 가장 높은 대화 창이 5시간인 만료 임박 크레딧에 사용. unset은 쓰기 전에 묻고 묻지 않고는 쓰지 않음; yes는 묻지 않고 사용; no는 사용하지 않음.",
     "options": {
       "unset": {
         "label": "미설정",
@@ -547,7 +530,7 @@
   },
   "codexResets.autoRedeemWeekly": {
     "label": "Codex 저장 리셋 자동 사용 (주간)",
-    "description": "저장된 Codex 리셋을 주간 차단과, 가장 찬 대화 창이 주간인 만료 임박 크레딧에 사용. 짧은 429 대기로만 알려진 차단은 두 Codex 창이 모두 필요. unset은 쓰기 전에 묻고 묻지 않고는 쓰지 않음; yes는 묻지 않고 사용; no는 사용하지 않음.",
+    "description": "저장된 Codex 리셋을 주간 차단과, 사용률이 가장 높은 대화 창이 주간인 만료 임박 크레딧에 사용. 짧은 429 대기로만 알려진 차단은 두 Codex 창이 모두 필요. unset은 쓰기 전에 묻고 묻지 않고는 쓰지 않음; yes는 묻지 않고 사용; no는 사용하지 않음.",
     "options": {
       "unset": {
         "label": "미설정",
@@ -565,11 +548,11 @@
   },
   "codexResets.expirySalvage": {
     "label": "Codex 리셋 만료 전 사용",
-    "description": "대화 창이 소진되지 않았어도 곧 만료될 저장 Codex 리셋을 사용(전체 리셋은 남은 주간 여유를 버리고 창을 다시 시작). 끄면 자동 사용은 소진·차단된 계정 복구에만 쓰이고, 만료 임박 크레딧은 5분 마지막 기회를 포함해 그대로 소멸."
+    "description": "대화 창이 소진되지 않았어도 곧 만료될 저장 Codex 리셋을 사용(전체 리셋은 남은 주간 여유를 버리고 창을 다시 시작). 끄면 자동 사용은 소진·차단된 계정 복구에만 쓰이며 만료 임박 크레딧은 5분 마지막 기회를 포함해 그대로 소멸."
   },
   "claudeResets.autoRedeem5h": {
     "label": "Claude 저장 리셋 자동 사용 (5시간)",
-    "description": "Claude Cedar·Juniper 리셋을 5시간 전용 차단과, 적용되는 가장 찬 한도가 5시간인 만료 임박 지급분에 사용. unset은 쓰기 전에 묻고 묻지 않고는 쓰지 않음; yes는 묻지 않고 사용; no는 사용하지 않음.",
+    "description": "Claude Cedar·Juniper 리셋을 5시간 전용 차단과, 적용되는 사용률이 가장 높은 한도가 5시간인 만료 임박 지급분에 사용. unset은 쓰기 전에 묻고 묻지 않고는 쓰지 않음; yes는 묻지 않고 사용; no는 사용하지 않음.",
     "options": {
       "unset": {
         "label": "미설정",
@@ -587,7 +570,7 @@
   },
   "claudeResets.autoRedeemWeekly": {
     "label": "Claude 저장 리셋 자동 사용 (주간)",
-    "description": "Claude Cedar 리셋을 주간·모델 범위 차단과, 적용되는 가장 찬 한도가 주간인 만료 임박 지급분에 사용. unset은 쓰기 전에 묻고 묻지 않고는 쓰지 않음; yes는 묻지 않고 사용; no는 사용하지 않음.",
+    "description": "Claude Cedar 리셋을 주간·모델 범위 차단과, 적용되는 사용률이 가장 높은 한도가 주간인 만료 임박 지급분에 사용. unset은 쓰기 전에 묻고 묻지 않고는 쓰지 않음; yes는 묻지 않고 사용; no는 사용하지 않음.",
     "options": {
       "unset": {
         "label": "미설정",
@@ -622,8 +605,8 @@
     }
   },
   "speech.cloud": {
-    "label": "클라우드 음성 출력",
-    "description": "modelRoles.speech와 그 폴백에 설정된 클라우드 음성 모델(openai-speech/xai-tts)로 읽어 주며, 읽는 구간마다 해당 엔드포인트로 전송. 끄면 로컬 Phonon으로만 읽음"
+    "label": "클라우드 음성 낭독",
+    "description": "modelRoles.speech와 그 폴백에 설정된 클라우드 음성 모델(openai-speech/xai-tts)로 낭독하며 낭독 구간마다 해당 엔드포인트로 전송. 끄면 로컬 Phonon으로만 낭독"
   },
   "live.endpoint": {
     "label": "라이브 엔드포인트",
@@ -631,6 +614,6 @@
   },
   "live.apiKey": {
     "label": "라이브 엔드포인트 API 키",
-    "description": "라이브 엔드포인트에만 보내는 Bearer 키: 값 그대로, 환경 변수 이름, 또는 !명령"
+    "description": "라이브 엔드포인트에만 보내는 Bearer 키: 값 그대로, 환경 변수 이름, 또는 !command"
   }
 }

@@ -72,8 +72,8 @@ describe("state patterns", () => {
     expect(t.translateState("12 active / 20 available")).toBe("12개 활성 / 20개 사용 가능");
     expect(t.translateState("4 saved")).toBe("4개 저장됨");
     expect(t.translateState("2 running, 3 recent")).toBe("실행 중 2개, 최근 3개");
-    expect(t.translateState("5 open (2 in progress, 1 done)")).toBe("5개 열림 (진행 중 2개, 완료 1개)");
-    expect(t.translateState("42% used")).toBe("42% 사용됨");
+    expect(t.translateState("5 open (2 in progress, 1 done)")).toBe("미완료 5개 (진행 중 2개, 완료 1개)");
+    expect(t.translateState("context 42% used")).toBe("컨텍스트 42% 사용됨");
   });
 
   test("waiting for callback", () => {
@@ -128,14 +128,14 @@ describe("text patterns (key-hint bearing descriptions)", () => {
   test("effort", () => {
     expect(
       t.translateText("[level] - Set reasoning effort (thinking level, intelligence) for this session; ⇧⇥ cycles levels"),
-    ).toBe("[level] - 이 세션의 추론(effort) 강도 설정 (thinking level, intelligence); ⇧⇥로 수준 순환");
+    ).toBe("[level] - 이 세션의 추론(effort) 강도 설정 (thinking level, intelligence); ⇧⇥ 키로 수준 순환");
   });
 
   test("loop", () => {
     const en =
       "[count|duration] [--while|--until '<cmd>'] [prompt] - Toggle loop mode. While enabled, the next prompt you send re-submits after every yield. Bound it with a count/duration, or gate it with `--until '<cmd>'` / `--while '<cmd>'` — the command's exit status decides whether the next iteration runs. esc suspends the ongoing loop; /loop again to disable.";
     expect(t.translateText(en)).toBe(
-      "[count|duration] [--while|--until '<cmd>'] [prompt] - 루프(loop) 모드 토글. 켜져 있으면 다음 프롬프트가 매 양보 후 다시 제출됨. count/duration으로 제한하거나 `--until '<cmd>'` / `--while '<cmd>'`로 게이트; 명령 종료 상태가 다음 반복 여부를 결정. esc를 누르면 진행 중 루프 일시정지; /loop 재입력 시 끄기.",
+      "[count|duration] [--while|--until '<cmd>'] [prompt] - 루프(loop) 모드 토글. 켜져 있으면 다음 프롬프트가 매 턴 종료 후 다시 제출됨. count/duration으로 제한하거나 `--until '<cmd>'` / `--while '<cmd>'`로 게이트; 명령 종료 상태가 다음 반복 여부를 결정. esc 키를 누르면 진행 중 루프 일시정지; /loop 재입력 시 끄기.",
     );
   });
 });

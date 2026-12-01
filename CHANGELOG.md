@@ -4,11 +4,14 @@
 
 ## [0.2.0] — 2026-11-30
 
-omp 19 호환 릴리즈. 번역 기준: **omp v18.11.1**, 로드 확인: **omp v19.3.0**.
+omp 19 호환 릴리즈. 번역 기준·로드 확인: **omp v19.4.0**.
 
 ### 수정
 
 - omp 19에서 확장이 로드되지 않던 문제 수정. 원인은 설정 패널이 import하던 `@oh-my-pi/pi-tui/overlays/settings-selector`가 제거된 것.
+- 실제 동작과 반대로 안내하던 설정 문구 정정: `lsp.shared`(서버 공유 방식), `task.enableLsp`(편집 시 LSP 검사 여부), `task.maxRecursionDepth`(0은 서브에이전트 완전 비활성), `tools.artifactHeadBytes`, `ask.timeout`, `power.sleepPrevention`, `stt.submitTrigger`, `providers.cacheWarmingStrategy`, `codexResets.keepCredits` 등.
+- `(기본)` 표기를 레지스트리 기본값과 일치시킴(`textVerbosity`, `tui.titleSpinner`, `title.icons`).
+- 슬래시 메뉴 `Compact: context N% used`가 번역되지 않던 정규식 수정. `yield`를 `양보`로 옮긴 오역 정정.
 
 ### 변경
 
@@ -17,6 +20,9 @@ omp 19 호환 릴리즈. 번역 기준: **omp v18.11.1**, 로드 확인: **omp v
 - `ko-data`를 omp v19.3.0 레지스트리에 맞춤: 새 설정 101개와 새 옵션 번역 추가, 없어지거나 이름이 바뀐 키 14개 제거. 제품·도구 이름(Bash, LSP, Exa 등)과 샘플링 파라미터는 영어 유지.
 - 키 안내 글리프(⎋, ⇥)가 들어간 설명처럼 게터로 정의된 문구도 교체되도록 수정(`Object.defineProperty`, `/ko off`에 원래 게터 복원).
 - 옵션 목록 없이 원래 값(`all`, `one-at-a-time`, `rewind` 등)만 보이던 enum 설정 17개에 한국어 옵션 목록 추가. 해당 행은 Enter로 값을 순환하는 대신 메뉴에서 고르는 방식으로 바뀜. 그 밖에 `update.channel`, `title.generator` 등 일부 옵션 라벨 번역.
+- `ko-data`를 omp v19.4.0 레지스트리와 1:1 대응으로 재정리(502개): 새 설정 3개(`act.enabled`, `composer.providerIcon`, `tui.codeFrame`) 추가, 삭제된 옵션(Kokoro 음성, `providers.fetch`·`snapcompact.shape` 옛 옵션 등) 제거, 구버전 설명 갱신(Kokoro→Phonon, `bash.gitGuard`, `browser.*`, `retry.fallbackChains` 등).
+- 슬래시 메뉴 번역을 v19.4.0 기준으로 갱신: `/ultrafast`·`/commit`·`/handoff`·`/unpin`·`/forget-approvals`·`/schedule`·`/local` 추가, 사라진 `/fast`·`/computer`·`/mcp smithery-*` 하위 항목 제거.
+- 용어 통일: 스티어링, Prewalk, 노트, 상태줄, 타임아웃, 레이트 리밋, 주 모델, 컨텍스트 창, Markdown, 연결 워크트리, 페르소나 블록. 메모리 탭의 `기억`을 `메모리`로, 연결어미 뒤 쉼표 제거.
 
 ### 제거
 

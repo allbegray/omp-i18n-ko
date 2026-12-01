@@ -76,7 +76,7 @@
     "description": "출력이 아티팩트로 넘칠 때 꼬리와 함께 인라인 유지하는 머리 크기 (중간 생략). 0=비활성; 꼬리만 유지.",
     "options": {
       "0": {
-        "description": "비활성; 꼬리만 자름"
+        "description": "비활성; 꼬리만 유지"
       },
       "1": {
         "description": "약 250 토큰"
@@ -115,9 +115,12 @@
       "256": {
         "description": "타이트"
       },
+      "512": "512",
       "768": {
         "description": "기본"
       },
+      "1024": "1024",
+      "2048": "2048",
       "4096": {
         "description": "느슨"
       }
@@ -165,9 +168,14 @@
         "label": "무제한",
         "description": "출력 전체 저장"
       },
+      "4": "4 MB",
       "16": {
-        "description": "기본"
-      }
+        "description": "기본",
+        "label": "16 MB"
+      },
+      "64": "64 MB",
+      "256": "256 MB",
+      "1024": "1 GB"
     }
   },
   "todo.enabled": {
@@ -263,11 +271,11 @@
   },
   "find.enabled": {
     "label": "Find (의미 검색)",
-    "description": "find 도구 활성화: judge 모델 역할이 판정하는 자연어 파일·줄 범위 검색. judge 역할이 네이티브 TypeSafe jev 모델로 해석될 때만 자동 활성화",
+    "description": "find 도구 활성화: judge 모델 역할이 판정하는 자연어 파일·줄 범위 검색. 자동은 사용 가능한 첫 judge가 네이티브일 때 활성화",
     "options": {
       "auto": {
         "label": "자동",
-        "description": "judge 역할이 네이티브 TypeSafe jev 모델이면 활성"
+        "description": "사용 가능한 첫 judge가 네이티브이면 활성"
       },
       "on": {
         "label": "켬",
@@ -289,11 +297,11 @@
   },
   "speechgen.enabled": {
     "label": "음성 생성",
-    "description": "온디바이스(Kokoro) 또는 xAI Grok Voice 음성 파일 합성용 tts 도구 활성화"
+    "description": "온디바이스(Phonon) 또는 xAI Grok Voice 음성 파일 합성용 tts 도구 활성화"
   },
   "generate_image.enabled": {
     "label": "이미지 생성",
-    "description": "generate_image 도구 활성화(텍스트→이미지 생성·편집). tools.xdev가 켜져 있으면 xd:// 장치로 노출.",
+    "description": "generate_image 도구 활성화(텍스트→이미지 생성·편집). tools.commands가 켜져 있으면 도구 명령으로 마운트.",
     "options": {}
   },
   "computer.enabled": {
@@ -349,15 +357,15 @@
   },
   "github.cache.enabled": {
     "label": "GitHub 뷰 캐시",
-    "description": "렌더된 이슈/PR 뷰 출력을 ~/.omp/cache/github-cache.db에 캐시해 반복 읽기 무료화"
+    "description": "포지(forge) 개요와 diff를 ~/.omp/cache/github-cache.db에 캐시"
   },
   "github.cache.softTtlSec": {
     "label": "GitHub 캐시 소프트 TTL",
-    "description": "이 기간 안에는 캐시된 이슈/PR 뷰 행을 바로 반환 (초; 기본 5분)"
+    "description": "이 초가 지나면 캐시된 포지 개요를 재검증; diff는 실시간 읽기마다 리비전 확인"
   },
   "github.cache.hardTtlSec": {
     "label": "GitHub 캐시 하드 TTL",
-    "description": "소프트 TTL 이후엔 캐시 행을 반환하고 백그라운드 갱신; 하드 TTL 이후엔 삭제 (초; 기본 7일)"
+    "description": "캐시된 포지 행과 보관된 diff 스냅샷의 최대 보존 기간 (초; 기본 7일)"
   },
   "web_search.enabled": {
     "label": "웹 검색",
@@ -373,7 +381,7 @@
   },
   "tools.intentTracing": {
     "label": "의도 추적",
-    "description": "실행 전 각 도구 호출의 의도를 설명하도록 에이전트에 요청"
+    "description": "실행 전 각 도구 호출의 의도를 설명하도록 에이전트에 요청. 미설정 시 대화형 TUI에서는 켜짐; print·RPC·ACP·SDK 세션에서는 꺼짐"
   },
   "tools.abortOnFabricatedResult": {
     "label": "조작된 도구 결과 시 중단",
@@ -397,7 +405,7 @@
   },
   "dev.autoqa": {
     "label": "자동 QA",
-    "description": "자동 도구 이슈 보고(xd://report_issue). 기본 켜짐; 첫 보고 시 동의 요청, 거부하면 명시적으로 재활성화할 때까지 끔"
+    "description": "자동 도구 이슈 보고(`report_issue`). 기본 켜짐; 첫 보고 시 동의 요청, 거부하면 명시적으로 재활성화할 때까지 끔"
   },
   "dev.autoqaPush.endpoint": {
     "label": "자동 QA 푸시 엔드포인트",
@@ -409,35 +417,35 @@
   },
   "browser.enabled": {
     "label": "브라우저",
-    "description": "스크립트 Chromium 자동화(Puppeteer)용 browser eval 프렐류드 활성화"
+    "description": "스크립트 기반 브라우저 자동화용 browser eval 프렐류드 활성화"
   },
   "browser.cdpUrl": {
     "label": "브라우저 CDP URL",
-    "description": "브라우저 실행 대신 연결할 기본 HTTP CDP 검색 엔드포인트 (예: http://127.0.0.1:9222). 도구 호출의 명시적 app.cdp_url·app.path가 우선."
+    "description": "브라우저 실행 대신 연결할 기본 HTTP CDP 검색 엔드포인트 (예: http://127.0.0.1:9222). 도구 호출의 명시적 app이 우선."
   },
   "browser.relay": {
     "label": "브라우저 릴레이",
-    "description": "omp 브라우저 릴레이로 내 Chrome 탭 구동. 확장을 한 번 설치(`omp browser-relay install`); 필요 시 릴레이 서버 자동 시작. '브라우저 CDP URL'보다 우선; PI_BROWSER_RELAY=0/1로 재정의."
+    "description": "omp 브라우저 릴레이로 내 Chrome 탭 구동. 확장을 한 번 설치(`omp browser-relay install`); Chrome 실행 중에는 확장의 네이티브 호스트가 릴레이 제공. 브라우저 CDP URL보다 우선; PI_BROWSER_RELAY=0 또는 1로 재정의하고 PI_BROWSER_RELAY=only면 릴레이만 유일한 브라우저로 사용(확장 사이드 패널에서 시작한 세션). 서브에이전트는 open에 app: \"relay\"를 넘기거나 릴레이가 유일한 브라우저가 아니면 사용하지 않음."
   },
   "browser.relayUrl": {
     "label": "브라우저 릴레이 URL",
-    "description": "omp 브라우저 릴레이 엔드포인트 (기본 http://127.0.0.1:9224)."
+    "description": "로컬 브라우저 릴레이 검색 재정의. 예: 다른 머신에서 포워딩한 릴레이에 접속할 때."
   },
   "browser.headless": {
     "label": "헤드리스 브라우저",
-    "description": "헤드리스 모드로 브라우저 실행(끄면 브라우저 UI 표시)"
+    "description": "창 없이 브라우저 실행(끄면 창 표시). 엔진이 자체 뷰어를 제공하는 곳(macOS)에서는 omp WebKit 탭의 창이 즉시 생기거나 사라짐; 그 외에서 보이는 브라우저는 Chromium이며 다음 open에서 새 모드로 실행."
   },
   "browser.cmux": {
     "label": "cmux 브라우저",
-    "description": "cmux 소켓이 있으면 브라우저 자동화에 cmux WKWebView 표면 사용. PI_BROWSER_CMUX=0/1로 재정의."
+    "description": "cmux 소켓이 있으면 브라우저 자동화에 cmux WKWebView 표면 사용(서브에이전트 제외). PI_BROWSER_CMUX=0 또는 1로 재정의."
   },
   "browser.tern": {
     "label": "Tern 브라우저",
-    "description": "Tern 창 안에서 헤드리스 Chromium 대신 omp 창 위 PIP로 브라우저 탭 열기(네이티브 웹뷰); 호스팅할 Tern 창이 없으면 Chromium으로 폴백. 명시적 app 옵션·릴레이·CDP URL이 우선; app.tern:false로 개별 해제. PI_BROWSER_TERN=0/1로 재정의."
+    "description": "Tern 창 안에서 omp 자체 헤드리스 브라우저 대신 omp 창 위 PIP로 브라우저 탭 열기(네이티브 웹뷰); 호스팅할 Tern 창이 없으면 그 브라우저로 폴백. 서브에이전트는 open에 app: \"tern\"을 넘기지 않으면 사용하지 않음. 명시적 app, 릴레이, 브라우저 CDP URL이 우선; app \"own\"으로 개별 open만 제외. PI_BROWSER_TERN=0 또는 1로 재정의."
   },
   "browser.freezeOnTurnEnd": {
     "label": "턴 종료 시 탭 동결",
-    "description": "턴이 끝나면 OMP 소유 헤드리스 브라우저 탭을 동결해 애니메이션 페이지가 유휴 중 CPU/GPU를 소모하지 않게 함. 다음 사용 시 자동 해제; open에 persist:true로 개별 제외."
+    "description": "턴이 끝나면 OMP 소유 헤드리스 Chromium 탭을 동결해 애니메이션 페이지가 유휴 중 CPU/GPU를 소모하지 않게 함. WebKit 탭은 동결하지 않음: 닫히거나 browser.idleCloseSec로 회수될 때까지 애니메이션 유지. 다음 사용 시 자동 해제; open에 persist:true로 개별 제외."
   },
   "browser.idleCloseSec": {
     "label": "브라우저 유휴 종료 타임아웃",
@@ -467,7 +475,7 @@
   },
   "mcp.startupTimeoutMs": {
     "label": "MCP 시작 대기",
-    "description": "초기 MCP 도구 탐색을 기다리는 시간(ms); 0은 연결이 정리될 때까지 대기"
+    "description": "초기 MCP 도구 탐색을 기다리는 시간(ms); 0은 연결이 안정될 때까지 대기"
   },
   "mcp.renderMarkdownResults": {
     "label": "MCP Markdown 결과",
@@ -487,7 +495,7 @@
   },
   "extensionRenderers.assistantText": {
     "label": "확장 답변 렌더러",
-    "description": "확장이 어시스턴트 답변의 표시 방식을 바꾸고, 답변을 제자리에서 다시 그리고, 자기 링크의 클릭을 받도록 허용; 세션·내보내기·모델 컨텍스트에는 답변이 원문대로 남음"
+    "description": "확장이 어시스턴트 답변의 표시 방식을 바꾸며 답변을 제자리에서 다시 그리고 자기 링크의 클릭을 받도록 허용; 세션·내보내기·모델 컨텍스트에는 답변이 원문대로 남음"
   },
   "extensionRenderers.transcriptPresenters": {
     "label": "확장 트랜스크립트 표시기",
@@ -520,7 +528,7 @@
     "description": "find의 구절 검증에 judge 역할보다 먼저 시도할 모델 선택자(예: openrouter/liquid/d1-ultra); 파일명·스케치 순위는 judge 역할 유지. 비우면 검증도 judge 역할이 담당"
   },
   "find.timeoutMs": {
-    "label": "find 제한 시간",
+    "label": "find 타임아웃",
     "description": "find 도구 호출 1회의 실제 시간 예산(밀리초, 1000~600000). judge가 느리거나 순차적이면 늘리기; 만료되면 그때까지 검증된 결과 반환",
     "options": {
       "20000": "20초",
@@ -543,7 +551,7 @@
         "description": "백그라운드 우선; 백그라운드 경로가 없는 호출은 대상 창을 잠시 앞으로 가져온 뒤 사용자 앱으로 포커스 반환(macOS에서는 계속 입력 중이어도). 에이전트가 호출별로 넘겨받기를 요청할 수도 있음"
       },
       "foreground": {
-        "label": "전경",
+        "label": "포그라운드",
         "description": "에이전트가 아닌 omp가 결정: 이미 앞에 있는 창의 입력과 백그라운드 경로가 없는 호출만 넘겨받고 나머지는 백그라운드"
       },
       "always": {
@@ -552,7 +560,7 @@
       },
       "refuse": {
         "label": "거부",
-        "description": "넘겨받지 않음: 백그라운드 경로가 없는 호출은 실패하고, 에이전트 자체의 넘겨받기·창 올리기·활성화 열기·데스크톱 입력·macOS 메뉴(컨텍스트 메뉴, 팝업·메뉴 버튼; 열려 있는 동안 키보드를 가져감)도 거부"
+        "description": "넘겨받지 않음: 백그라운드 경로가 없는 호출은 실패하며 에이전트 자체의 넘겨받기·창 올리기·활성화 열기·데스크톱 입력·macOS 메뉴(컨텍스트 메뉴, 팝업·메뉴 버튼; 열려 있는 동안 키보드를 가져감)도 거부"
       }
     }
   },
@@ -580,15 +588,15 @@
   },
   "async.printWake": {
     "label": "작업 결과로 print 모드 깨우기",
-    "description": "print 모드(-p, --mode json)에서 마지막 프롬프트 뒤에도 이 실행의 백그라운드 작업이 남아 있으면 계속 실행하고, 작업 결과마다 같은 세션에서 새 턴 시작; 대기 중인 작업·결과가 없으면 종료. 끄면 print 모드는 프롬프트 처리 후 종료하며 실행 중인 작업을 취소하고, 느린 bash/eval 호출도 자동으로 백그라운드로 넘기지 않음"
+    "description": "print 모드(-p, --mode json)에서 마지막 프롬프트 뒤에도 이 실행의 백그라운드 작업이 남아 있으면 계속 실행하며 작업 결과마다 같은 세션에서 새 턴 시작; 대기 중인 작업·결과가 없으면 종료. 끄면 print 모드는 프롬프트 처리 후 종료하여 실행 중인 작업을 취소하며 느린 bash/eval 호출도 자동으로 백그라운드로 넘기지 않음"
   },
   "async.widgets": {
     "label": "실시간 작업 위젯",
-    "description": "실행 중인 백그라운드 작업마다 출력에서 만든 실시간 위젯(차트, 막대, 상태 그리드)을 wait 카드·작업 표시·작업 시트에 그리고, 긴 셸 명령에는 하는 일을 한 줄로 설명. `widget` 모델 역할(기본: `smol`)이 작업마다 사양 1개와 설명 최대 1개를 작성; 이후 갱신에는 모델 호출 없음"
+    "description": "실행 중인 백그라운드 작업마다 출력에서 만든 실시간 위젯(차트, 막대, 상태 그리드)을 wait 카드·작업 표시·작업 시트에 그리며 긴 셸 명령에는 하는 일을 한 줄로 설명. `widget` 모델 역할(기본: `smol`)이 작업마다 사양 1개와 설명 최대 1개를 작성; 이후 갱신에는 모델 호출 없음"
   },
   "wait.idleTimeout": {
-    "label": "wait 유휴 제한 시간",
-    "description": "`wait`가 새 소식 없이 에이전트 자신의 백그라운드 작업·서비스를 기다리다가 실행 중 스냅샷을 반환하기까지의 시간. 단계식: 5초, 연속 대기 시 4분. 시간 값: 매번 그 시간. 없음: 작업·서비스 종료, 메시지, 조종 입력, 중단만이 대기를 끝냄. 답장 대기는 단계식 유지",
+    "label": "wait 유휴 타임아웃",
+    "description": "`wait`가 새 소식 없이 에이전트 자신의 백그라운드 작업·서비스를 기다리다가 실행 중 스냅샷을 반환하기까지의 시간. 단계식: 5초, 연속 대기 시 4분. 시간 값: 매번 그 시간. 없음: 작업·서비스 종료, 메시지, 스티어링, 중단만이 대기를 끝냄. 답장 대기는 단계식 유지",
     "options": {
       "ladder": {
         "label": "단계식",
@@ -637,7 +645,7 @@
   },
   "browser.webkit": {
     "label": "WebKit 브라우저",
-    "description": "엔진이 설치돼 있으면 관리형 Chromium 대신 omp 자체 헤드리스 WebKit 엔진으로 브라우저 탭 열기(브라우저가 없으면 Chrome for Testing보다 먼저 ~/.o2/lib/abkit에 다운로드; 'Browser WebKit Path' 참고). 엔진에 뷰어가 없는 곳과 엔진이 시작하지 못한 탭은 Chromium으로 보이는 브라우저를 엶. 명시한 앱, relay, Browser CDP URL, Tern, cmux가 우선; app \"chromium\"은 한 번만 제외. PI_BROWSER_WEBKIT=0/1로 덮어쓰기 가능."
+    "description": "엔진이 설치돼 있으면 관리형 Chromium 대신 omp 자체 헤드리스 WebKit 엔진으로 브라우저 탭 열기(브라우저가 없으면 Chrome for Testing보다 먼저 ~/.o2/lib/abkit에 다운로드; Browser WebKit Path 참고). 엔진에 뷰어가 없는 환경의 보이는 브라우저와 엔진이 시작하지 못한 탭은 Chromium으로 엶. 명시적 app, 릴레이, Browser CDP URL, Tern, cmux가 우선; app \"chromium\"으로 개별 open만 제외. PI_BROWSER_WEBKIT=0 또는 1로 재정의."
   },
   "browser.webkitPath": {
     "label": "브라우저 WebKit 경로",
@@ -671,7 +679,13 @@
   },
   "disassembler.maxOpen": {
     "label": "최대 열린 데이터베이스",
-    "description": "프로젝트당 동시에 열 수 있는 데이터베이스 수(각각 omp ps에 백엔드·바이너리 이름이 붙은 disasm 유닛으로 표시); 더 열면 참조 없는 유휴 DB 하나를 닫음. 다 쓴 dsm 핸들은 닫기"
+    "description": "프로젝트당 동시에 열 수 있는 최대 데이터베이스 수(각각 omp ps에 백엔드·바이너리 이름이 붙은 disasm 유닛으로 표시); 더 열면 참조 없는 유휴 DB 하나를 닫음. 다 쓴 dsm 핸들은 닫기",
+    "options": {
+      "2": "2",
+      "4": "4",
+      "8": "8",
+      "16": "16"
+    }
   },
   "disassembler.idleCloseSec": {
     "label": "유휴 닫기 시간",
@@ -685,7 +699,7 @@
     }
   },
   "ghidra.installDir": {
-    "label": "Ghidra 설치 경로",
+    "label": "Ghidra 설치 디렉터리",
     "description": "Ghidra 12+ 설치 디렉터리(Ghidra/application.properties 포함); 비우면 $GHIDRA_INSTALL_DIR, Homebrew, 그다음 ~/.omp/ghidra 아래 관리형 다운로드 사용"
   },
   "ghidra.python": {
@@ -693,7 +707,7 @@
     "description": "pyghidra를 import할 수 있는 Python 인터프리터; 비우면 설치본에 포함된 wheel로 만든 관리형 venv 사용"
   },
   "binja.installDir": {
-    "label": "Binary Ninja 설치 경로",
+    "label": "Binary Ninja 설치 디렉터리",
     "description": "Binary Ninja 코어 라이브러리가 있는 디렉터리 또는 macOS .app 번들; 비우면 $BN_INSTALL_DIR, Binary Ninja 사용자 폴더의 lastrun 파일, 기본 설치 위치 순으로 사용"
   },
   "binja.python": {
@@ -718,6 +732,24 @@
   },
   "spotlight.experiment.enabled": {
     "label": "Spotlight 실험",
-    "description": "Stencil Spotlight로 도구 출력을 다듬고 find 결과 순위를 매기며, 다듬은 결과마다 세션에 기록"
+    "description": "Stencil Spotlight로 도구 출력을 다듬고 find 결과 순위를 매기며 다듬은 결과마다 세션에 기록"
+  },
+  "act.enabled": {
+    "label": "Act (judge 선택 클릭)",
+    "description": "browser 사용의 tab.act/tab.expect와 computer 사용의 win.act/win.expect 활성화: judge 모델 역할이 의도에 해당하는 요소를 고르거나 화면을 확인. 자동은 사용 가능한 첫 judge가 네이티브일 때 활성화",
+    "options": {
+      "auto": {
+        "label": "자동",
+        "description": "사용 가능한 첫 judge가 네이티브이면 활성"
+      },
+      "on": {
+        "label": "켬",
+        "description": "judge 역할이 어떤 모델로 해석되든 항상 활성"
+      },
+      "off": {
+        "label": "끔",
+        "description": "act 헬퍼 비활성"
+      }
+    }
   }
 }

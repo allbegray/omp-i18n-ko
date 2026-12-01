@@ -1,7 +1,7 @@
 {
   "autoResume": {
     "label": "자동 재개",
-    "description": "현재 디렉터리의 가장 최근 세션을 자동으로 재개"
+    "description": "현재 디렉터리의 가장 최근 세션을 자동으로 재개. 모델을 복원할 수 없고 모델 폴백이 꺼져 있으면 대화형 시작 시 경고 후 저장된 기록 없이 새 세션 시작"
   },
   "git.enabled": {
     "label": "Git 연동",
@@ -13,11 +13,11 @@
     "options": {
       "all": {
         "label": "모두",
-        "description": "대기 중인 조종 메시지를 한 번에 전달"
+        "description": "대기 중인 스티어링 메시지를 한 번에 전달"
       },
       "one-at-a-time": {
         "label": "하나씩",
-        "description": "조종 메시지를 하나씩 전달"
+        "description": "스티어링 메시지를 하나씩 전달"
       }
     }
   },
@@ -41,7 +41,7 @@
     "options": {
       "immediate": {
         "label": "즉시",
-        "description": "조종 메시지가 실행 중인 도구를 바로 중단"
+        "description": "스티어링 메시지가 실행 중인 도구를 바로 중단"
       },
       "wait": {
         "label": "대기",
@@ -67,7 +67,7 @@
       },
       "none": {
         "label": "숨김",
-        "description": "상태줄에 모드 표시 안 함"
+        "description": "모드 표시 안 함; 입력 중인 명령은 'Vim 명령 표시'로 여전히 표시"
       }
     }
   },
@@ -101,7 +101,7 @@
   },
   "composer.recallClearedDrafts": {
     "label": "지운 초안 불러오기",
-    "description": "⌃C로 지운 초안을 종료까지 로컬 ↑/↓ 기록에 유지; 끄면 이후 지우기에 적용"
+    "description": "Ctrl+C로 지운 초안을 종료까지 로컬 ↑/↓ 기록에 유지; 끄면 이후 지우기에 적용"
   },
   "doubleEscapeAction": {
     "label": "⎋ 두 번 동작",
@@ -175,10 +175,6 @@
       "smollm": {
         "label": "SmolLM",
         "description": "N-gram과 혼합한 소형 온디바이스 언어 모델(첫 사용 시 가중치 다운로드)"
-      },
-      "apple": {
-        "label": "Apple",
-        "description": "macOS 사전 완성"
       }
     }
   },
@@ -267,7 +263,7 @@
   },
   "magicKeywords.enabled": {
     "label": "매직 키워드",
-    "description": "단독 ultrathink, orchestrate, workflowz, jevify 키워드의 숨은 안내 활성화"
+    "description": "단독 ultrathink, chillax, orchestrate, workflowz, jevify 키워드의 숨은 안내 활성화"
   },
   "magicKeywords.ultrathink": {
     "label": "ultrathink 키워드",
@@ -287,7 +283,7 @@
   },
   "completion.notify": {
     "label": "완료 알림",
-    "description": "에이전트가 턴을 끝내면 알림",
+    "description": "에이전트가 턴을 끝내거나 계획이 승인 대기 상태가 되면 알림",
     "options": {
       "on": "켬",
       "off": "끔"
@@ -303,7 +299,7 @@
   },
   "ask.timeout": {
     "label": "ask 타임아웃",
-    "description": "이 초 후 권장 ask 옵션 자동 선택 (0=끔). cfg:// 승인 프롬프트에도 적용; 응답 없는 승인은 자동 선택 대신 쓰기 거부",
+    "description": "이 초 후 ask 양식의 현재 값(미리 선택한 답변)을 자동 제출 (0=끔). cfg:// 승인 프롬프트에도 적용; 응답 없는 승인은 자동 제출 대신 쓰기 거부",
     "options": {
       "0": "끔",
       "15": "15초",
@@ -337,7 +333,7 @@
   },
   "power.sleepPrevention": {
     "label": "절전 방지",
-    "description": "활성 세션 동안 시스템 절전 방지. 각 단계는 누적; 하위 단계 플래그를 모두 포함.",
+    "description": "에이전트가 턴을 실행하는 동안 시스템 절전 방지; 백그라운드 작업을 기다리는 유휴 세션은 유지하지 않음. 각 단계는 누적; 하위 단계 플래그를 모두 포함.",
     "options": {
       "off": {
         "label": "끔",
@@ -345,7 +341,7 @@
       },
       "idle": {
         "label": "유휴 절전 방지",
-        "description": "세션이 열려 있는 동안 시스템을 깨어 있게 유지 (macOS `caffeinate -i`)"
+        "description": "에이전트가 턴을 실행하는 동안 시스템을 깨어 있게 유지 (macOS `caffeinate -i`)"
       },
       "display": {
         "label": "화면 절전 방지",
@@ -381,7 +377,7 @@
   },
   "tools.approvalMode": {
     "label": "도구 승인",
-    "description": "도구 호출의 기본 승인 동작. '항상 묻기'=읽기 전용 도구만 자동 승인. '쓰기'=읽기·워크스페이스 쓰기 자동 승인. 'Yolo'=모든 등급 자동 승인; 사용자 정책이 여전히 프롬프트·차단 가능.",
+    "description": "도구 호출의 기본 승인 동작. '항상 묻기'=읽기 전용 도구만 자동 승인. '묻고 기억'=파일 읽기 전에도 묻고 파일이나 폴더를 기억할 수 있음. '쓰기'=읽기·워크스페이스 쓰기 자동 승인. 'Yolo'=모든 등급 자동 승인; 사용자 정책이 여전히 프롬프트·차단 가능.",
     "options": {
       "always-ask": {
         "label": "항상 묻기",
@@ -397,7 +393,7 @@
       },
       "always-ask-cached": {
         "label": "묻고 기억",
-        "description": "파일 읽기·쓰기 전에 묻고, 답변으로 해당 파일이나 폴더를 이 세션 또는 모든 세션에 기억; 실행 도구는 확인 필요."
+        "description": "파일 읽기·쓰기 전에 확인하며 답변은 해당 파일이나 폴더를 이 세션 또는 모든 세션에 기억; 실행 도구는 확인 필요."
       }
     }
   },
@@ -411,7 +407,7 @@
   },
   "stt.submitTrigger": {
     "label": "음성→텍스트 제출 트리거",
-    "description": "받아쓰기 자동 제출 시점: 안 함, 놓을 때(2단어 이상), 놓을 때(완전 문장), '제출'이라고 말할 때.",
+    "description": "받아쓰기 자동 제출 시점: 안 함, 놓을 때(2단어 이상), 놓을 때(완전 문장), 'submit'이라고 말할 때.",
     "options": {
       "never": {
         "label": "안 함",
@@ -423,10 +419,10 @@
       },
       "release-complete": {
         "label": "놓을 때(완전 문장)",
-        "description": "발화가 문장 부호(. ? ! 등)로 끝나면 놓을 때 제출."
+        "description": "발화가 문장 종결 부호(. ? ! 등)로 끝나면 놓을 때 제출."
       },
       "say-submit": {
-        "label": "'제출'이라고 말할 때",
+        "label": "'submit'이라고 말할 때",
         "description": "발화가 'submit'이 포함된 단어로 끝나면 제출(제출 전 그 단어는 제거)."
       }
     }
@@ -493,19 +489,19 @@
   },
   "tools.restrictedFolders": {
     "label": "제한 폴더",
-    "description": "승인 모드나 기억된 허용과 관계없이 모든 읽기·쓰기·편집·검색·명령에 명시적 승인이 필요한 폴더. 폴더와 그 아래 전체가 제한되며, 명령은 실행 디렉터리로 판단. 경로의 JSON 목록, 예: [\"~/secrets\"]."
+    "description": "승인 모드나 기억된 허용과 관계없이 모든 읽기·쓰기·편집·검색·명령에 명시적 승인이 필요한 폴더. 폴더와 그 아래 전체가 제한되고 명령은 실행 디렉터리로 판단. 경로의 JSON 목록, 예: [\"~/secrets\"]."
   },
   "git.childRepoDiscovery": {
     "label": "하위 저장소 찾기",
-    "description": "저장소 밖에서 바로 아래 하위 디렉터리를 검사해 체크아웃이 하나뿐이면 상태 줄, git/PR 조회, 프롬프트 컨텍스트에 사용."
+    "description": "저장소 밖에서 바로 아래 하위 디렉터리를 검사해 체크아웃이 하나뿐이면 상태줄, git/PR 조회, 프롬프트 컨텍스트에 사용."
   },
   "btw.inject": {
-    "label": "/btw 조종 주입",
-    "description": "/btw에 조종 프롬프트를 요청하면 답변 안에 <inject> 태그로 강조된 초안을 작성; Alt+I(app.btw.inject)로 메인 세션에 보냄"
+    "label": "/btw 스티어링 주입",
+    "description": "/btw에 스티어링 프롬프트를 요청하면 답변 안에 <inject> 태그로 강조된 초안을 작성; Alt+I(app.btw.inject)로 메인 세션에 보냄"
   },
   "tui.vimShowCommand": {
     "label": "Vim 명령 표시",
-    "description": "Vim의 showcmd처럼 입력 중인 명령을 상태 줄에 표시: 마지막 d 전의 15d. 모드 표시가 숨겨져 있어도 표시"
+    "description": "Vim의 showcmd처럼 입력 중인 명령을 상태줄에 표시: 마지막 d 전의 15d. 모드 표시가 숨겨져 있어도 표시"
   },
   "tui.vimYankToClipboard": {
     "label": "Vim 복사를 클립보드로",

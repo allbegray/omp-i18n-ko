@@ -35,7 +35,11 @@
   },
   "composer.tokenRate": {
     "label": "생성 속도",
-    "description": "작업 행(세션 제목 옆) 또는 네이티브 컴포저 바(사고 수준 뒤)에 실시간 생성 tok/s 표시. 스트림 델타로 추정하고 메시지 완료 시 청구된 출력 수로 보정."
+    "description": "작업 행(세션 제목 옆) 또는 네이티브 컴포저 바(사고 수준 바로 뒤; 마지막 값은 턴 사이에도 유지)에 실시간 생성 tok/s 표시. 스트림 델타로 추정하고 메시지 완료 시 제공자가 청구한 출력 수로 보정."
+  },
+  "composer.providerIcon": {
+    "label": "제공자 아이콘",
+    "description": "네이티브 컴포저 바에서 모델 이름 앞에 제공자 아이콘 표시: /model 허브에서 지정한 아이콘(models.yml의 `providerIcons`) 우선, 없으면 Tern 로고."
   },
   "statusLine.preset": {
     "label": "상태줄 프리셋",
@@ -73,7 +77,7 @@
   },
   "statusLine.separator": {
     "label": "상태줄 구분자",
-    "description": "세그먼트 사이 구분자 스타일",
+    "description": "세그먼트 사이 구분자 스타일 (내장 box·band 레이아웃 또는 top-border/top-band 부착형)",
     "options": {
       "powerline": {
         "label": "Powerline",
@@ -119,11 +123,11 @@
       },
       "annotated": {
         "label": "주석",
-        "description": "백분율 + 추측·자동 압축 경계 눈금"
+        "description": "백분율 + 선제·자동 압축 경계 눈금"
       },
       "embedded": {
         "label": "내장",
-        "description": "주석 라인에 컨텍스트 백분율·윈도우를 게이지 안에 포함"
+        "description": "주석 라인에 컨텍스트 백분율·컨텍스트 창을 게이지 안에 포함"
       }
     }
   },
@@ -133,7 +137,7 @@
   },
   "statusLine.transparent": {
     "label": "투명 상태줄",
-    "description": "테마의 statusLineBg 대신 터미널 기본 배경 사용. Powerline 끝 캡은 대비 배경이 필요해 제거됨."
+    "description": "테마의 `statusLineBg` 대신 터미널 기본 배경 사용. Powerline 끝 캡은 주변 터미널과 이어 줄 대비 배경이 필요해 제거됨."
   },
   "statusLine.compactThinkingLevel": {
     "label": "사고 수준 압축 표시",
@@ -156,16 +160,16 @@
     "description": "이미지를 LLM 제공자로 보내지 않음"
   },
   "tui.resizeScrollback": {
-    "label": "스크롤백 재작성",
-    "description": "터미널 크기 변경 후 남은 스크롤백 행을 새로 고치는 방식",
+    "label": "크기 변경 시 스크롤백",
+    "description": "터미널 크기 변경이 안정된 뒤 스크롤백에 남은 트랜스크립트 행을 새로 고치는 방식",
     "options": {
       "append": {
         "label": "추가",
-        "description": "유지된 이력 아래에 새 폭으로 기록 재생"
+        "description": "유지된 이력 아래에 새 폭으로 트랜스크립트 재생"
       },
       "rebuild": {
         "label": "재작성",
-        "description": "터미널 스크롤백을 모두 지우고 현재 폭으로 기록 1회 재생"
+        "description": "터미널 스크롤백을 모두 지우고 현재 폭으로 트랜스크립트 1회 재생"
       },
       "preserve": {
         "label": "유지",
@@ -175,7 +179,7 @@
   },
   "terminal.showProgress": {
     "label": "터미널 진행 표시",
-    "description": "에이전트·컨텍스트 작업 중 OSC 9;4 진행 표시 (Tern에서는 항상 켜짐)"
+    "description": "에이전트·컨텍스트 정리 작업 중 OSC 9;4 불확정 진행 표시 (Tern에서는 항상 켜짐)"
   },
   "terminal.programStatus": {
     "label": "프로그램 상태 (OSC 7501)",
@@ -195,7 +199,7 @@
   },
   "tui.autoGraph": {
     "label": "표 자동 그래프",
-    "description": "그래픽 지원 터미널에서 숫자 표 아래에 테마 색으로 차트 표시",
+    "description": "그래픽 지원 터미널에서 에이전트 답변의 숫자 표 아래에 테마 색으로 차트 표시",
     "options": {
       "smart": {
         "label": "스마트",
@@ -217,11 +221,11 @@
   },
   "tui.reactions": {
     "label": "에이전트 리액션",
-    "description": "에이전트가 내 메시지에 이모지 배지로 반응하도록 유도"
+    "description": "에이전트가 내 메시지 말풍선에 이모지 배지로 반응하도록 유도"
   },
   "tui.codexResetFireworks": {
     "label": "Codex 리셋 불꽃놀이",
-    "description": "Codex 주간 사용량 리셋·적립된 리셋 저장 시 상단 1/3에 ⎋까지 유지되는 불꽃놀이 표시"
+    "description": "예정에 없던 Codex 주간 사용량 리셋·새로 적립된 저장 리셋을 상단 1/3 불꽃놀이 오버레이로 축하 (⎋까지 유지)"
   },
   "tui.titleState": {
     "label": "터미널 제목 실행 상태",
@@ -229,11 +233,11 @@
   },
   "tui.titleSpinner": {
     "label": "터미널 제목 스피너",
-    "description": "터미널 제목 작업 스피너 글리프 세트: braille 스윕, 차오르는 달, 단일 점 순환, ASCII 안전 라인",
+    "description": "터미널 제목 작업 상태 스피너 글리프 세트: 가운데 정렬 braille 스윕, 클래식 braille 스윕, 차오르는 달, 단일 점 순환, ASCII 안전 라인",
     "options": {
       "braille": {
         "label": "Braille",
-        "description": "클래식 ⠋⠙⠹ 스윕 (기본)"
+        "description": "클래식 ⠋⠙⠹ 스윕, 제목 옆 위쪽에 표시"
       },
       "pulse": {
         "label": "펄스",
@@ -241,7 +245,7 @@
       },
       "dots": {
         "label": "점",
-        "description": "단일 점 순환"
+        "description": "braille 점 하나씩 순환"
       },
       "line": {
         "label": "선",
@@ -264,15 +268,15 @@
   },
   "tui.mouse": {
     "label": "마우스 클릭 포커스",
-    "description": "메인 세션에서 마우스 클릭 캡처; 서브에이전트 카드·HUD 행 클릭 포커스, 호버 하이라이트. 켜면 텍스트 선택은 ⇧+드래그, 휠 스크롤은 ⇧+휠."
+    "description": "메인 세션에서 마우스 클릭을 캡처해 서브에이전트 카드·HUD 행을 클릭으로 포커스(대상에 호버 하이라이트)하고 확장 소유 링크 클릭은 해당 확장으로 전달(링크 힌트 키로 마우스 없이 선택 가능). 켜면 네이티브 텍스트 선택은 ⇧+드래그. 인라인 모드에서는 마우스 캡처로 네이티브 휠 스크롤이 멈추므로(터미널이 휠 틱을 omp에 보고) 터미널의 키보드 스크롤백 키로 스크롤하거나 끌 것"
   },
   "tui.tight": {
     "label": "타이트 레이아웃",
-    "description": "터미널 출력 좌우의 1칸 여백 제거"
+    "description": "터미널 출력 좌우의 표준 1칸 여백 제거; 메시지 말풍선·도구 프레임은 패딩 유지"
   },
   "display.shimmer": {
     "label": "시머",
-    "description": "작업·로딩 메시지 애니메이션 스타일",
+    "description": "작업·로딩 메시지 애니메이션 스타일; 모션이 줄임·없음이면 꺼짐",
     "options": {
       "classic": {
         "label": "클래식",
@@ -312,7 +316,7 @@
   },
   "display.smoothStreaming": {
     "label": "부드러운 스트리밍",
-    "description": "청크가 도착하는 동안 어시스턴트 텍스트·스트리밍 도구 입력을 부드럽게 표시"
+    "description": "청크가 도착하는 동안 어시스턴트 텍스트·스트리밍 도구 입력을 부드럽게 표시 (Tern은 어시스턴트 텍스트를 자체 타이핑)"
   },
   "display.showTokenUsage": {
     "label": "토큰 사용량 표시",
@@ -320,11 +324,11 @@
   },
   "display.showTurnTime": {
     "label": "턴 시간 표시",
-    "description": "어시스턴트 사용량 행에 프롬프트→종료 총 시간(도구 호출 포함) 표시"
+    "description": "어시스턴트 사용량 행에 프롬프트부터 응답 반환까지 총 시간(도구 호출 포함) 표시"
   },
   "display.cacheMissMarker": {
     "label": "캐시 미스 표시",
-    "description": "프롬프트 캐시가 미스된 어시스턴트 턴 뒤에 구분선 표시"
+    "description": "요청이 프롬프트 캐시를 놓친(미스) 어시스턴트 턴 뒤에 구분선 표시"
   },
   "display.collapseCompacted": {
     "label": "압축 이력 접기",
@@ -336,15 +340,15 @@
   },
   "tui.imeSafeCursor": {
     "label": "IME 안전 프롬프트",
-    "description": "macOS IME 조합 문자가 하단 테두리를 밀지 않도록 프롬프트 하단 테두리를 별도 행으로 이동"
+    "description": "macOS IME 조합 문자가 하단 테두리를 밀지 않도록 프롬프트 하단 테두리를 별도 행으로 이동. 하드웨어 커서 표시 필요."
   },
   "task.showResolvedModelBadge": {
-    "label": "해결된 모델 배지",
+    "label": "실제 모델 배지",
     "description": "작업 위젯 상태줄에 서브에이전트가 실제 사용한 모델 ID 표시"
   },
   "title.icons": {
     "label": "제목 아이콘",
-    "description": "새로 생성·/rename된 세션 제목 앞에 붙는 아이콘과 짧은 코드",
+    "description": "새로 생성되거나 /rename된 세션 제목 앞에 붙는 아이콘과 짧은 코드",
     "options": {
       "nf+emoji": {
         "label": "Nerd Font + Emoji",
@@ -355,7 +359,7 @@
         "description": "항상 이모지"
       },
       "boring": {
-        "label": "기본",
+        "label": "단순",
         "description": "일반 제목: 아이콘·코드 없음"
       }
     }
@@ -395,12 +399,16 @@
     "description": "내용이 넘칠 때 전체 화면 스크롤바 표시(기본 켬)."
   },
   "tui.colorfulMarkdown": {
-    "label": "컬러 마크다운",
+    "label": "컬러 Markdown",
     "description": "제목(수준별), 굵게·기울임, 인라인 코드, 표 머리글을 테마의 ANSI 팔레트로 색칠. 끄면 제목은 한 색, 굵게·기울임은 기본 스타일."
+  },
+  "tui.codeFrame": {
+    "label": "코드 블록 프레임",
+    "description": "코드 블록을 ``` 행 대신 언어를 담은 점선 헤어라인과 빈 헤어라인 사이에 그림(들여쓴 블록 포함). 코드 행을 선택하면 같은 텍스트가 복사되고 블록 전체를 선택하면 ``` 펜스가 아닌 헤어라인이 복사됨. 일반 터미널 전용; 네이티브 뷰는 무시."
   },
   "tui.renderEmbeds": {
     "label": "이미지·페이지 임베드 표시",
-    "description": "에이전트가 <img>로 그림, <iframe>으로 웹 페이지를 보여 주도록 안내하고, 그래픽을 지원하는 터미널에서 불러와(원격 주소 포함) 인라인으로 그림"
+    "description": "에이전트가 <img>로 그림, <iframe>으로 웹 페이지를 보여 주도록 안내; 그래픽 지원 터미널에서 (원격 주소 포함) 불러와 인라인으로 그림"
   },
   "tui.spinnerInterval": {
     "label": "스피너 간격 (ms)",
@@ -426,11 +434,14 @@
   },
   "tui.maxFps": {
     "label": "최대 초당 프레임",
-    "description": "스트리밍 텍스트를 포함한 TUI 다시 그리기 빈도 상한. 키 입력 반향은 30fps를 유지해 입력 중인 창은 계속 반응",
+    "description": "스트리밍 텍스트를 포함한 TUI 다시 그리기 빈도 상한. 키 입력 에코는 30fps를 유지해 입력 중인 창은 계속 반응",
     "options": {
       "30": {
         "label": "30 fps",
         "description": "기본"
+      },
+      "15": {
+        "label": "15 fps"
       },
       "4": {
         "label": "4 fps",
@@ -444,7 +455,7 @@
   },
   "tui.showLinkUrl": {
     "label": "링크 URL",
-    "description": "이름 있는 마크다운 링크 뒤 괄호에 대상 URL 표시; 끄면 터미널 하이퍼링크로 라벨을 클릭할 수 있는 곳에서만 숨김"
+    "description": "이름 있는 Markdown 링크 뒤 괄호에 대상 URL 표시; 끄면 터미널 하이퍼링크로 라벨을 클릭할 수 있는 곳에서만 숨김"
   },
   "tui.motion": {
     "label": "모션",
@@ -488,7 +499,7 @@
   },
   "display.advisorCollapsedLines": {
     "label": "어드바이저 접힘 줄 수",
-    "description": "접힌 어드바이저 카드가 헤더 아래에 보여 줄 메모 최대 줄 수(0이면 미리보기 전체; 도구 출력 토글로 펼치기)",
+    "description": "접힌 어드바이저 카드가 헤더 아래에 보여 줄 노트 최대 줄 수(0이면 미리보기 전체; 도구 출력 토글로 펼치기)",
     "options": {
       "0": {
         "label": "제한 없음",

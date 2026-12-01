@@ -13,7 +13,7 @@
   },
   "bash.gitGuard": {
     "label": "Git 가드",
-    "description": "공유 작업을 버리거나 옮기는 git 명령을 bash 도구에서 거부: stash, reset --hard 또는 다른 커밋으로 reset, 병합·리베이스 충돌 밖에서의 checkout/switch/restore"
+    "description": "저장소 메인 체크아웃에서 공유 작업을 버리거나 옮기는 git 명령을 거부: stash; reset --hard 또는 다른 커밋으로 reset; rebase/merge/pull/cherry-pick/revert (진행 중인 작업의 continue·abort 제외); commit --amend; dry-run 아닌 clean; 병합·리베이스 충돌 밖에서의 checkout/switch/restore. bare가 아닌 연결 워크트리에서는 실행하되 reset/checkout/switch/restore로 버려질 커밋 안 한 변경을 먼저 저장"
   },
   "bash.patterns": {
     "label": "Bash 승인 패턴",
@@ -25,7 +25,7 @@
   },
   "bash.direnv": {
     "label": "direnv 자동 로드",
-    "description": "저장소의 direnv/devenv `.envrc`를 bash 세션에 자동 로드해 devenv 도구·환경 변수를 수동 `direnv exec` 없이 사용. direnv 허용 목록 준수: `direnv allow`하지 않은 `.envrc`는 실행하지 않음",
+    "description": "내장 direnv로 프로젝트 환경 변수 로드; direnv의 allow·deny 규칙 준수",
     "options": {
       "auto": "자동",
       "off": "끔"
@@ -91,7 +91,7 @@
   },
   "bash.reapBackground": {
     "label": "백그라운드 프로세스 정리",
-    "description": "에이전트가 멈출 때 bash 호출이 남긴 실행 중 프로세스(`cmd &`, `nohup`)를 상기시키고, 서비스로 등록하지 않은 `&` 프로세스는 세션 종료 시 종료; RPC 모드에서는 꺼짐"
+    "description": "에이전트가 멈출 때 bash 호출이 남긴 실행 중 프로세스(`cmd &`, `nohup`)를 상기시키며 서비스로 등록하지 않은 `&` 프로세스는 세션 종료 시 종료; 비대화형 실행(print, RPC, ACP)에서는 꺼짐"
   },
   "bash.allowedEnvVars": {
     "label": "bash 허용 환경 변수",

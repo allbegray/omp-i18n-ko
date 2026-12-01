@@ -14,8 +14,8 @@
     }
   },
   "prewalk.enabled": {
-    "label": "프리워크",
-    "description": "활성 모델로 시작한 뒤, 계획 유도로 할 일 목록이 생기면 첫 편집/쓰기에서 빠르고 저렴한 모델(기본 'smol' 역할)로 전환; 강한 모델이 계획·할 일 커밋·구현 착수까지 맡고 넘김. --prewalk/--no-prewalk로 세션별 재정의."
+    "label": "Prewalk",
+    "description": "활성 모델로 시작한 뒤 계획 유도로 할 일 목록이 생기면 첫 edit/write 시점에 빠르고 저렴한 모델(기본 'smol' 역할)로 전환; 강한 모델이 계획·할 일 커밋·구현 착수까지 맡고 넘김. --prewalk/--no-prewalk로 세션별 재정의."
   },
   "images.describeForTextModels": {
     "label": "텍스트 모델용 이미지 설명",
@@ -89,15 +89,15 @@
   },
   "model.toolCallLoopGuard.enabled": {
     "label": "도구 호출 루프 가드",
-    "description": "턴 간 동일 도구 호출 반복 감지 시 교정 지시 주입"
+    "description": "턴 간 동일 도구 호출 패턴 반복 감지 시 교정 스티어링 주입"
   },
   "model.toolCallLoopGuard.threshold": {
     "label": "도구 호출 루프 임계값",
-    "description": "교정 지시 전 허용되는 연속 동일 도구 호출 수"
+    "description": "교정 스티어링 주입에 필요한 연속 반복 도구 호출 패턴 수"
   },
   "model.toolCallLoopGuard.exemptTools": {
     "label": "도구 루프 예외 도구",
-    "description": "연속 반복해도 교차 턴 루프 가드를 발동시키지 않는 도구 이름"
+    "description": "연속 반복해도 교차 턴 루프 가드를 발동시키지 않는 도구 이름 (bash를 통해 명령으로 실행되는 도구 포함, 예: mcp__peers_wait)"
   },
   "inlineToolDescriptors": {
     "label": "인라인 도구 설명",
@@ -147,7 +147,7 @@
       },
       "none": {
         "label": "없음",
-        "description": "성격 블록 완전히 생략"
+        "description": "페르소나 블록 완전히 생략"
       }
     }
   },
@@ -295,11 +295,11 @@
     "options": {
       "low": {
         "label": "낮음",
-        "description": "간결한 응답 선호"
+        "description": "간결한 응답 선호 (기본)"
       },
       "medium": {
         "label": "중간",
-        "description": "간결함과 상세함의 균형 (기본)"
+        "description": "간결함과 상세함의 균형"
       },
       "high": {
         "label": "높음",
@@ -337,7 +337,7 @@
       },
       "ultrafast": {
         "label": "Ultrafast",
-        "description": "최저 지연 서빙; OpenAI API 프리뷰 접근 또는 이를 제공하는 Codex 모델"
+        "description": "최저 지연 서빙; OpenAI API 프리뷰 접근 또는 이를 제공하는 Codex·relay 모델"
       }
     }
   },
@@ -462,15 +462,15 @@
   },
   "retry.maxDelayMs": {
     "label": "최대 재시도 지연",
-    "description": "재시도 사이 최대 대기(ms). 제공자가 이보다 긴 대기를 요구하고 자격 증명·모델 폴백도 실패하면 기다리지 않고 즉시 실패 (예: 3시간 Anthropic 레이트리밋). 0=상한 해제; 제공자가 알린 쿼터 리셋까지 세션 자동 재개 허용."
+    "description": "재시도 사이 최대 대기(ms). 제공자가 이보다 긴 대기를 요구하고 자격 증명·모델 폴백도 실패하면 기다리지 않고 즉시 실패 (예: 3시간짜리 Anthropic 레이트 리밋 구간). 0=상한 해제."
   },
   "retry.waitForUsageReset": {
     "label": "사용량 리셋까지 대기",
-    "description": "제공자가 리셋 시각과 함께 사용량 소진을 보고하면(모든 제공자의 5시간·주간 쿼터) 빠른 실패 대신 리셋까지 대기. ⎋로 중단 가능하지만 서브에이전트도 붙잡으므로 무인 실행에는 끄기 권장."
+    "description": "retry.maxDelayMs 이내의 사용량 한도 대기는 이미 허용됨. 켜면 제공자가 5시간·주간 쿼터 창 같은 리셋 시각을 보고할 때 그 상한을 넘어서도 대기. ⎋로 중단 가능하지만 서브에이전트도 붙잡으므로 무인 실행에는 끄기 권장."
   },
   "retry.modelFallback": {
-    "label": "모델 폴백 재시도",
-    "description": "제공자 오류 후 재시도 복구가 retry.fallbackChains의 모델로 전환하도록 허용. Auto-Promote Context와 무관"
+    "label": "재시도 모델 폴백",
+    "description": "제공자 오류 후 재시도 복구가 retry.fallbackChains의 모델로 전환하도록 허용. 컨텍스트 자동 승격과 무관"
   },
   "retry.fallbackOn": {
     "label": "폴백 트리거",
@@ -496,7 +496,7 @@
   },
   "retry.usageReservePct": {
     "label": "잔여 마진",
-    "description": "코딩 플랜 모델의 남은 비율이 이 값 미만이면 한도 근접으로 취급. 알 수 없거나 미매핑된 사용량은 기본 모델 유지.",
+    "description": "코딩 플랜 모델의 남은 비율이 이 값 미만이면 한도 근접으로 취급. 알 수 없거나 미매핑된 사용량은 주 모델 유지.",
     "options": {
       "5": {
         "label": "5%",
@@ -540,11 +540,11 @@
   },
   "retry.fallbackChains": {
     "label": "재시도 폴백 체인",
-    "description": "모델 역할·모델 선택자(\"provider/model-id\")·제공자 와일드카드(\"provider/*\")를 순서 있는 폴백 선택자로 매핑하는 JSON 객체. 모델 키는 해당 모델/제공자가 활성이면 역할과 무관하게 적용; \"provider/*\" 항목은 실패한 모델 id를 유지하고 제공자만 교체. 일반 항목은 실패 턴의 effort를 상속하고 \"provider/model:low\"처럼 사고 접미사 지정 가능."
+    "description": "모델 역할·모델 선택자(\"provider/model-id\")·제공자 와일드카드(\"provider/*\")를 순서 있는 폴백 선택자로 매핑하는 JSON 객체. 예: {\"default\":[\"openai/gpt-4o-mini\"],\"google/*\":[\"google-vertex/*\"]}. 모델 키는 해당 모델/제공자가 활성이면 역할과 무관하게 적용; \"provider/*\" 항목은 실패한 모델 id를 유지하고 제공자만 교체. id 접두사 와일드카드(\"openrouter/google/*\")는 실패한 모델의 접두사 없는 id를 다시 접두사화하며(google/gemini-x -> openrouter/google/gemini-x) 키로 쓰면 해당 제공자의 그 접두사 아래 id에만 매칭. 폴백 항목은 \"provider/model:low\"·\":high\"·\":max\"·\":off\"처럼 사고 접미사를 명시할 수 있으며 접미사 없는 항목은 실패한 턴의 effort를 상속; \"provider/*\" 항목은 항상 상속."
   },
   "retry.fallbackRevertPolicy": {
     "label": "폴백 복귀 정책",
-    "description": "폴백 후 기본 모델로 돌아가는 시점",
+    "description": "폴백 후 주 모델로 돌아가는 시점",
     "options": {
       "cooldown-expiry": {
         "label": "쿨다운 만료 시",
@@ -557,12 +557,12 @@
     }
   },
   "providers.anthropic.serverSideFallback": {
-    "label": "Anthropic 서버측 폴백",
-    "description": "Claude Fable 5/Mythos 5 요청이 Anthropic 안전 분류기로 차단되면 서버측에서 Claude Opus 5로 재시도(Anthropic server-side-fallback 베타). 옵트인; 끄면 기존 동작 유지."
+    "label": "Anthropic 서버측 폴백 (Fable 5)",
+    "description": "Claude Fable 5/Mythos 5 요청이 Anthropic 안전 분류기로 차단되면 서버측에서 Claude Opus 5로 재시도(Anthropic `server-side-fallback-2026-06-01` 베타). 옵트인; 끄면 모든 요청에서 폴백 이전 동작 유지."
   },
   "providers.autoThinkingMaxEffort": {
     "label": "auto 사고 상한",
-    "description": "auto 분류기가 해석할 수 있는 최고 effort. xhigh는 분류기를 한 단계 아래로 유지해 명시적 ultrathink만 max 도달; max는 분류기가 예외적으로 판단한 턴이 최상위 티어를 쓸 수 있게 함.",
+    "description": "`auto` 분류기가 해석할 수 있는 최고 effort. `xhigh`는 분류기를 최상위보다 한 단계 아래로 유지해 명시적 `ultrathink`만 `max`에 도달; `max`는 분류기가 예외적이라 판단한 턴이 최상위 티어를 쓸 수 있게 함(해당 티어를 노출하는 모델 한정).",
     "options": {
       "xhigh": {
         "label": "xhigh",
@@ -576,11 +576,11 @@
   },
   "advisor.enabled": {
     "label": "어드바이저 사용",
-    "description": "두 번째 모델('advisor' 역할)을 지정해 매 턴 수동적으로 검토하고 노트를 주입."
+    "description": "두 번째 모델('advisor' 역할)을 지정해 매 턴 비개입 방식으로 검토하고 노트를 주입."
   },
   "advisor.syncBacklog": {
     "label": "어드바이저 백로그 동기화",
-    "description": "어드바이저 백로그가 임계 미만이 될 때까지 메인 에이전트 일시정지. 숫자는 최대 30초 대기; strict는 시간 상한 없이 모든 예약 검토를 대기. off는 지연 없음. 중단·실패·정리 시 대기 해제.",
+    "description": "어드바이저 백로그가 임계 미만이 될 때까지 메인 에이전트 일시정지. 숫자는 최대 30초 대기; strict는 실제 시간 상한 없이 모든 예약 검토를 대기. off는 따라잡기 지연 없음. 중단·실패·정리 시 대기 해제.",
     "options": {
       "off": "끔",
       "1": "1개",
@@ -590,8 +590,8 @@
     }
   },
   "advisor.immuneTurns": {
-    "label": "어드바이저 면제 턴",
-    "description": "어드바이저 우려/차단이 개입한 뒤 이 턴 수 동안 추가 우려를 비개입 곁가지로 라우팅. 차단은 쿨다운 예외.",
+    "label": "어드바이저 유예 턴",
+    "description": "어드바이저 우려/차단이 개입한 뒤 이 주 에이전트 턴 수 동안 추가 우려를 비개입 참고 메모로 전달. 차단은 쿨다운 예외.",
     "options": {
       "0": {
         "label": "0단계",
@@ -609,24 +609,24 @@
   },
   "advisor.reviewMode": {
     "label": "어드바이저 검토 모드",
-    "description": "WATCHDOG.yml 명단이 없을 때 기본 검토 주기. 매 턴=모든 기본 턴, 에이전트 종료=최종 산출물만.",
+    "description": "WATCHDOG.yml 명단이 없을 때의 기본 어드바이저 검토 주기. turn=모든 주 에이전트 턴 검토, agent-end=최종 응답 반환 시에만 검토.",
     "options": {
       "turn": {
         "label": "매 턴",
-        "description": "모든 기본 업데이트마다 검토 (도구 호출 라운드)."
+        "description": "주 에이전트 업데이트(도구 호출 라운드)마다 검토."
       },
       "agent-end": {
         "label": "에이전트 종료 시",
-        "description": "최종 양보 시에만 검토 (실행당 1회)."
+        "description": "최종 응답 반환 시에만 검토 (실행당 1회)."
       }
     }
   },
   "advisor.reviewInterval": {
     "label": "어드바이저 검토 간격",
-    "description": "WATCHDOG.yml 명단이 없을 때 기본 검토 주기: N번째 적격 기본 업데이트마다 검토. 1=매 업데이트. 건너뛴 업데이트는 다음 예약 검토에 함께 전송.",
+    "description": "WATCHDOG.yml 명단이 없을 때의 기본 어드바이저 검토 주기: N번째 적격 주 에이전트 업데이트마다 검토. 1=매 업데이트. 건너뛴 업데이트는 다음 예약 검토에 함께 전송.",
     "options": {
       "1": {
-        "label": "매 업데이트",
+        "label": "매 적격 업데이트",
         "description": "기본."
       },
       "2": "2번째마다",
@@ -856,23 +856,23 @@
   },
   "prewalk.from": {
     "label": "Prewalk 계획 모델",
-    "description": "계획에 쓸 모델 또는 역할(기본 '@default'): /prewalk restart가 이 모델로 돌아가고, 자동 Prewalk의 '격상' 모드는 앞부분이 무거운 작업을 계획 전에 이 모델로 옮김."
+    "description": "계획에 쓸 모델 또는 역할(기본 '@default'): /prewalk restart가 이 모델로 돌아가며 자동 Prewalk의 '격상' 모드는 앞부분이 무거운 작업을 계획 전에 이 모델로 옮김."
   },
   "prewalk.into": {
     "label": "Prewalk 대상",
-    "description": "첫 edit/write 시점에 prewalk가 넘겨줄 모델 또는 역할(기본 '@smol'): /prewalk, /prewalk restart, 'Prewalk 활성화', --prewalk. 자동 prewalk는 자체 대상 사용."
+    "description": "첫 edit/write 시점에 Prewalk가 넘겨줄 모델 또는 역할(기본 '@smol'): /prewalk, /prewalk restart, prewalk.enabled, --prewalk. 자동 Prewalk는 자체 대상 사용."
   },
   "prewalk.auto": {
     "label": "자동 Prewalk",
-    "description": "새 최상위 사용자 작업마다 'judge' 역할로 해석된 네이티브 judge에게 어려운 추론이 앞부분에 몰려 있는지 물음. 네이티브 judge 필요; 없으면 분류하지 않음. 'Prewalk 활성화'와 별개.",
+    "description": "새 최상위 사용자 작업마다 'judge' 역할로 해석된 네이티브 judge에게 어려운 추론이 앞부분에 몰려 있는지 물음. 네이티브 judge 필요; 없으면 분류하지 않음. prewalk.enabled와 별개.",
     "options": {
       "off": {
         "label": "끔",
-        "description": "prewalk용으로 프롬프트를 분류하지 않음"
+        "description": "Prewalk용으로 프롬프트를 분류하지 않음"
       },
       "suggest": {
         "label": "제안",
-        "description": "작업마다 분류해 결정과 '격상'이 다른 모델에서 계획할지만 보고하고 prewalk는 준비하지 않음"
+        "description": "작업마다 분류해 결정과 '격상'이 다른 모델에서 계획할지 여부를 보고하되 Prewalk는 준비하지 않음"
       },
       "on": {
         "label": "켬",
@@ -880,13 +880,13 @@
       },
       "escalate": {
         "label": "격상",
-        "description": "켬과 같지만 먼저 Prewalk 계획 모델(prewalk.from)에서 계획: 확신하는 작업은 준비 전에 그 모델로 옮긴 뒤 거기서 넘김; 다음 작업은 이 작업이 시작한 곳에서 시작. 계획 모델이 이미 활성이면 켬과 같고, 단 '@initial'은 돌려줄 대상이 없음"
+        "description": "켬과 같지만 먼저 Prewalk 계획 모델(prewalk.from)에서 계획: 확신하는 작업은 준비 전에 그 모델로 옮긴 뒤 거기서 넘김; 다음 작업은 이 작업이 시작한 곳에서 시작. 계획 모델이 이미 활성이면 켬과 같으며 '@initial'만 돌려줄 대상이 없음"
       }
     }
   },
   "prewalk.autoTarget": {
     "label": "자동 Prewalk 대상",
-    "description": "첫 edit/write 시점에 자동 prewalk가 넘겨줄 모델 또는 역할(기본 '@smol'). '@initial'(격상 전용)은 작업이 시작한 모델·사고 수준으로 되돌림."
+    "description": "첫 edit/write 시점에 자동 Prewalk가 넘겨줄 모델 또는 역할(기본 '@smol'). '@initial'(격상 전용)은 작업이 시작한 모델·사고 수준으로 되돌림."
   },
   "encourageEdits": {
     "label": "편집 도구 강제",
@@ -907,24 +907,24 @@
     }
   },
   "retry.rateLimitWalksChain": {
-    "label": "속도 제한 시 체인 진행",
-    "description": "속도 제한이 걸리면, 사고가 실패한 모델로 서명된 턴이어도 retry.fallbackChains 진행을 멈추지 않음. 끄면(기본) 그런 턴은 retry.maxRetries를 다 쓸 때까지 속도 제한 걸린 모델을 재시도한 뒤 체인으로 넘어감."
+    "label": "레이트 리밋 시 체인 진행",
+    "description": "레이트 리밋이 걸려도 사고가 실패한 모델로 서명된 턴이 retry.fallbackChains 진행을 멈추지 않게 함. 끄면(기본) 그런 턴은 retry.maxRetries를 다 쓸 때까지 레이트 리밋 걸린 모델을 재시도한 뒤 체인으로 넘어감."
   },
   "advisor.continueSeverity": {
     "label": "어드바이저 계속 심각도",
-    "description": "에이전트가 최종 답변으로 끝낸 뒤 다시 깨우는 어드바이저 메모의 최소 심각도. 그보다 낮은 메모는 트랜스크립트 끝에 카드로 남고 다음 메시지와 함께 에이전트에게 전달됨.",
+    "description": "에이전트가 최종 답변으로 끝낸 뒤 다시 깨우는 어드바이저 노트의 최소 심각도. 그보다 낮은 노트는 트랜스크립트 끝에 카드로 남고 다음 메시지와 함께 에이전트에게 전달됨.",
     "options": {
       "nit": {
         "label": "사소함",
-        "description": "모든 메모가 실행을 이어감."
+        "description": "모든 노트가 실행을 이어감."
       },
       "concern": {
         "label": "우려",
-        "description": "우려·차단 메모가 실행을 이어감. 기본."
+        "description": "우려·차단 노트가 실행을 이어감. 기본."
       },
       "blocker": {
         "label": "차단",
-        "description": "차단 메모만 실행을 이어감."
+        "description": "차단 노트만 실행을 이어감."
       }
     }
   }

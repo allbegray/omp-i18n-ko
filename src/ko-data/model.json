@@ -843,5 +843,91 @@
   "images.urls.sshRemotePort": {
     "label": "이미지 URL SSH 원격 포트",
     "description": "웹 서버가 프록시하는 SSH 역전달의 원격 리슨 포트"
+  },
+  "advisor.continueSeverity": {
+    "label": "어드바이저 계속 심각도",
+    "description": "최종 답변으로 끝난 뒤 에이전트를 깨우는 어드바이저 노트의 최소 심각도. 더 낮은 심각도의 노트는 대화 마지막 카드로 남고 다음 메시지와 함께 에이전트에 전달",
+    "options": {
+      "nit": {
+        "label": "사소",
+        "description": "모든 노트가 실행 계속."
+      },
+      "concern": {
+        "label": "우려",
+        "description": "우려와 차단 노트가 실행 계속. 기본값."
+      },
+      "blocker": {
+        "label": "차단",
+        "description": "차단 노트만 실행 계속."
+      }
+    }
+  },
+  "encourageEdits": {
+    "label": "편집 권장",
+    "description": "파일 편집에 edit 도구 필수로 하고 sed/perl/python 편집 금지"
+  },
+  "prewalk.auto": {
+    "label": "자동 프리워크",
+    "description": "'judge' 역할을 통해 해석되는 네이티브 judge에 새 최상위 사용자 작업마다 어려운 추론을 앞에 둘지 묻기. 네이티브 judge 필요; 없으면 분류 안 함. 프리워크 활성화와 독립",
+    "options": {
+      "off": {
+        "label": "꺼짐",
+        "description": "프리워크용 프롬프트 절대 분류 안 함"
+      },
+      "suggest": {
+        "label": "제안",
+        "description": "작업마다 분류해 결정과 Escalate가 다른 모델로 계획할지 보고; 프리워크는 켜지 않음"
+      },
+      "on": {
+        "label": "켜짐",
+        "description": "확실히 앞에 둔 작업에 활성 모델에서 자동 대상으로의 전환을 켜기; 다음 작업은 시작했던 계획 모델로 복귀"
+      },
+      "escalate": {
+        "label": "에스컬레이트",
+        "description": "켜짐과 같지만 먼저 프리워크 계획 모델(prewalk.from)에서 계획: 확실히 앞에 둔 작업은 설정 전에 그곳으로 이동해 거기서 전환하고 다음 작업은 시작했던 곳으로 복귀. 계획 모델이 이미 활성이면 @initial을 돌려줄 곳이 없는 것 외에는 켜짐과 같음"
+      }
+    }
+  },
+  "prewalk.autoTarget": {
+    "label": "자동 프리워크 대상",
+    "description": "자동 프리워크가 첫 편집/쓰기 때 전환하는 모델 또는 역할(기본 '@smol'). '@initial'(Escalate 전용)은 작업이 시작한 모델과 사고 수준으로 복귀"
+  },
+  "prewalk.escalateTimeoutMs": {
+    "label": "Escalate judge 시간 초과",
+    "description": "자동 프리워크 Escalate 모드가 설정 전 judge를 기다리는 밀리초(기본 1000); 느린 답이면 작업은 활성 모델에 남음. 보통 1초보다 늦게 답하는 judge에 높이기"
+  },
+  "prewalk.from": {
+    "label": "프리워크 계획 모델",
+    "description": "계획에 쓰는 모델 또는 역할(기본 '@default'): /prewalk restart는 이 모델로 복귀하고 자동 프리워크 Escalate 모드는 앞에 둔 작업을 계획 전에 이 모델로 이동"
+  },
+  "prewalk.into": {
+    "label": "프리워크 대상",
+    "description": "프리워크가 첫 편집/쓰기 때 전환하는 모델 또는 역할(기본 '@smol'): /prewalk, /prewalk restart, 프리워크 활성화, --prewalk에 적용. 자동 프리워크는 자체 대상 사용"
+  },
+  "providers.anthropic.cacheKeepalive": {
+    "label": "Anthropic 캐시 유지",
+    "description": "활성 중인 동안 Claude 구독 세션의 1시간 프롬프트 캐시를 따뜻하게 유지하고 30초마다 갱신(계정이 제공하는 경우 Anthropic `cache-keepalive-2026-09-03` 베타). 갱신 중에는 마지막 요청 뒤 1시간이 아닌 마지막 갱신 뒤 약 5분 만에 캐시 만료"
+  },
+  "retry.rateLimitWalksChain": {
+    "label": "속도 제한 체인 순회",
+    "description": "속도 제한 시 실패 모델이 서명한 사고가 있는 턴에 retry.fallbackChains 순회를 보류하지 않음. 꺼짐(기본값): 그런 턴은 체인에 도달하기 전 retry.maxRetries를 다 쓸 때까지 속도 제한된 모델을 계속 재시도"
+  },
+  "thinkingProgressUpdates": {
+    "label": "요약 대신 진행 업데이트",
+    "description": "사고 요약 대신 도구 호출 사이에 모델이 쓰는 짧은 진행 노트 표시(Claude Fable 5, Mythos 5.1+, Opus 5.5, Sonnet 5.5)"
+  },
+  "tier.devin": {
+    "label": "서비스 티어 (Devin)",
+    "description": "Devin 요청의 처리 티어. `priority`는 모델의 빠른 경로(-fast, -priority, -lightning 와이어 id)가 있을 때 그곳으로 전송; Devin 모델에서 /fast와 같은 스위치",
+    "options": {
+      "none": {
+        "label": "없음",
+        "description": "표준 경로"
+      },
+      "priority": {
+        "label": "우선",
+        "description": "모델에 빠른 경로(`-fast`/`-priority`/`-lightning`)가 있으면 그곳으로"
+      }
+    }
   }
 }

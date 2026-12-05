@@ -379,20 +379,6 @@
     "label": "조작된 도구 결과 시 중단",
     "description": "인밴드 도구 호출에서 모델이 턴 중간에 도구 결과를 환각하기 시작하면 즉시 중단. 끄면 생성을 끝내게 두고 조작된 이어쓰기를 버림."
   },
-  "tools.speculativeExecution.enabled": {
-    "label": "실험적 투기 실행",
-    "description": "폐기 안전한 첫 조각 활성화: 직접 read 호출과 중첩 eval을 통한 검증된 로컬 읽기. 네트워크 요청·제공자 완성·실시간 파일 쓰기는 이 기준선에 없음."
-  },
-  "tools.speculativeExecution.maxInFlight": {
-    "label": "투기 실행 동시성",
-    "description": "정상 디스패치 전 허용되는 검증된 로컬 읽기 최대 동시 수",
-    "options": {
-      "1": "1개",
-      "2": "2개",
-      "3": "3개",
-      "4": "4개"
-    }
-  },
   "tools.maxTimeout": {
     "label": "최대 도구 타임아웃",
     "description": "에이전트가 도구에 설정할 수 있는 최대 타임아웃(초) (0=무제한)",
@@ -408,32 +394,6 @@
   "async.enabled": {
     "label": "비동기 실행",
     "description": "비동기 bash 명령과 백그라운드 작업 실행 활성화"
-  },
-  "tools.xdev": {
-    "label": "xd:// 도구",
-    "description": "드물게 쓰는(탐색 가능) 도구를 매 요청 스키마 전송 대신 read/write로 구동하는 xd:// 장치 URL로 마운트. 명시 도구 목록이 read를 허용하고 write를 생략한 세션은 장치 전용 write 전송으로 장치 마운트(장치 외엔 local:// 스크래치만 쓰기 가능). 끄면 활성 도구 전부를 최상위로 노출."
-  },
-  "tools.xdevDocs": {
-    "label": "xd:// 프롬프트 문서",
-    "description": "마운트된 장치 문서·스키마 중 시스템 프롬프트에 인라인할 것 선택. 내장만은 핵심 도구만 인라인 유지하고 MCP·확장 도구는 온디맨드로.",
-    "options": {
-      "inline": {
-        "label": "모든 장치",
-        "description": "모든 마운트 장치의 문서·스키마 인라인."
-      },
-      "builtins": {
-        "label": "내장만",
-        "description": "내장 문서는 인라인; MCP·확장 문서는 필요 시 가져옴."
-      },
-      "catalog": {
-        "label": "카탈로그만",
-        "description": "모든 장치 나열; 문서는 모두 필요 시 가져옴."
-      }
-    }
-  },
-  "tools.xdevInlineDevices": {
-    "label": "xd:// 인라인 장치",
-    "description": "xd:// 프롬프트 문서가 '내장만'일 때 이름이 이 glob 패턴과 일치하는 동적 장치를 인라인 (예: mcp__context_mode_*). '카탈로그만'은 이 설정 무시."
   },
   "dev.autoqa": {
     "label": "자동 QA",
@@ -493,10 +453,6 @@
     "label": "스크린샷 디렉터리",
     "description": "스크린샷 저장 디렉터리. 미설정 시 임시 파일로 저장. ~ 지원. 예: ~/Downloads, ~/Desktop, /sdcard/Download (Android)"
   },
-  "ida.enabled": {
-    "label": "IDA Pro",
-    "description": "`read`로 읽는 실행 파일을 IDA Pro(idalib)에서 열고 `ida` 도구 활성화; IDA 설치가 없으면 비활성"
-  },
   "ida.python": {
     "label": "IDA Python",
     "description": "ida_domain·idapro를 임포트할 수 있는 Python 인터프리터; 비우면 자동 감지"
@@ -504,21 +460,6 @@
   "ida.installDir": {
     "label": "IDA 설치 디렉터리",
     "description": "libidalib가 있는 디렉터리, IDADIR로 내보냄; 비우면 자동 감지 ($IDADIR, ida-config.json, 표준 설치 경로)"
-  },
-  "ida.maxOpen": {
-    "label": "IDA 최대 열린 DB",
-    "description": "프로젝트당 동시에 열리는 IDA 데이터베이스(omp ps의 omp.ida.* 데몬) 최대 수; 초과 시 가장 오래 안 쓴 유휴 DB를 저장 후 닫음"
-  },
-  "ida.idleCloseSec": {
-    "label": "IDA 유휴 종료 타임아웃",
-    "description": "이 초보다 오래 유휴인 IDA DB를 저장 후 닫음 (0=안 함); 재개 시 exec 네임스페이스 초기화",
-    "options": {
-      "0": "안 함",
-      "300": "5분",
-      "900": "15분",
-      "1800": "30분",
-      "3600": "1시간"
-    }
   },
   "mcp.enableProjectConfig": {
     "label": "MCP 프로젝트 설정",
@@ -539,5 +480,254 @@
   "mcp.notificationDebounceMs": {
     "label": "MCP 알림 디바운스",
     "description": "MCP 리소스 업데이트를 대화에 주입하기 전 디바운스 창(ms)"
+  },
+  "act.enabled": {
+    "label": "Act (judge 선택 클릭)",
+    "description": "브라우저 사용의 tab.act/tab.expect와 컴퓨터 사용의 win.act/win.expect 활성화: judge 모델 역할이 의도가 가리키는 요소를 고르거나 화면을 확인. Auto는 처음 쓸 수 있는 judge가 네이티브일 때 활성화",
+    "options": {
+      "auto": {
+        "label": "자동",
+        "description": "첫 judge가 네이티브일 때 활성화"
+      },
+      "on": {
+        "label": "항상 켜짐",
+        "description": "judge 역할이 어떤 모델로 해석되든 항상 활성화"
+      },
+      "off": {
+        "label": "꺼짐",
+        "description": "act 도우미 비활성화"
+      }
+    }
+  },
+  "async.printWake": {
+    "label": "작업 결과로 프린트 모드 깨우기",
+    "description": "프린트 모드(-p, --mode json)에서 마지막 프롬프트 뒤에도 이 실행의 백그라운드 작업이 활성 상태면 계속 실행하고 작업 결과마다 같은 세션의 새 턴 시작; 대기 중인 작업이나 결과가 없으면 종료. 꺼짐: 프린트 모드는 프롬프트 뒤 종료하고 실행 중 작업을 취소하며 느린 bash/eval 호출은 자동 백그라운드 전환 안 함"
+  },
+  "async.widgets": {
+    "label": "실시간 작업 위젯",
+    "description": "실행 중인 백그라운드 작업마다 실시간 위젯(출력에서 만든 차트, 막대, 상태 그리드)을 대기 카드, 작업 pill, 작업 시트에 그림. 긴 셸 명령에는 동작을 한 줄로 캡션. `widget` 모델 역할(기본 `smol`)이 작업마다 스펙 하나와 캡션 최대 하나를 작성하고 업데이트에는 추가 모델 호출 없음"
+  },
+  "binja.installDir": {
+    "label": "Binary Ninja 설치 디렉터리",
+    "description": "Binary Ninja 코어 라이브러리가 있는 디렉터리 또는 macOS .app 번들; 비어 있으면 $BN_INSTALL_DIR, Binary Ninja 사용자 폴더의 lastrun 파일, 기본 설치 위치 순으로 사용"
+  },
+  "binja.python": {
+    "label": "Binary Ninja Python",
+    "description": "설치의 python 디렉터리에서 Binary Ninja API를 불러올 수 있는 Python 3 인터프리터; 비어 있으면 자동 탐지"
+  },
+  "browser.webkit": {
+    "label": "WebKit 브라우저",
+    "description": "관리 Chromium 대신 omp 자체 헤드리스 WebKit 엔진으로 브라우저 탭 열기(엔진 설치 시); 엔진이 없으면 Chrome for Testing보다 먼저 ~/.o2/lib/abkit에 내려받음(Browser WebKit Path 참조). 엔진에 뷰어가 없는 경우와 시작 실패한 탭은 여전히 Chromium이 열고 명시적 앱, 릴레이, Browser CDP URL, Tern, cmux가 우선. 앱 \"chromium\"은 한 번의 열기를 제외. PI_BROWSER_WEBKIT=0 또는 1로 재정의"
+  },
+  "browser.webkitPath": {
+    "label": "브라우저 WebKit 경로",
+    "description": "omp WebKit 엔진: 호스트 실행 파일 또는 ABHost를 담은 ABKit 엔진 디렉터리(Windows는 ABHost.exe). 미설정이면 설치된 엔진 ~/.o2/lib/abkit/ABHost(Windows는 ABHost.exe) 실행. ~ 지원. PI_BROWSER_WEBKIT_PATH가 재정의"
+  },
+  "commit.enabled": {
+    "label": "선택적 커밋",
+    "description": "커밋 eval 프렐루드와 /commit 활성화: 이 에이전트와 서브에이전트가 쓴 줄만 커밋"
+  },
+  "computer.takeover": {
+    "label": "컴퓨터 인수",
+    "description": "백그라운드 실행 대신 창 입력을 인수(실제 포인터와 키보드; Esc로 중단)할 때",
+    "options": {
+      "fallback": {
+        "label": "폴백",
+        "description": "백그라운드 우선; 백그라운드 경로를 쓸 수 없는 호출은 대상을 잠시 앞으로 가져온 뒤 앱에 포커스 반환(macOS는 타이핑 중에도). 에이전트가 호출 시 인수를 요청할 수 있음"
+      },
+      "foreground": {
+        "label": "포그라운드",
+        "description": "에이전트가 아닌 omp가 결정: 이미 앞에 있는 창으로의 입력 인수와 백그라운드 경로를 쓸 수 없는 호출만 인수, 그 외는 백그라운드 유지"
+      },
+      "always": {
+        "label": "항상",
+        "description": "에이전트가 아닌 omp가 결정: 모든 창과 요소 입력 호출을 인수하고 호출 동안 대상을 앞으로 가져온 뒤 앱에 포커스 반환"
+      },
+      "refuse": {
+        "label": "거부",
+        "description": "절대 인수 안 함: 백그라운드 경로를 쓸 수 없는 호출은 실패하고 에이전트 자체 인수, 앞으로 가져오기, 열린 앱 활성화, 데스크톱 입력, macOS 메뉴(열린 동안 키보드를 가져가는 컨텍스트 메뉴, 팝업과 메뉴 버튼)도 거부"
+      }
+    }
+  },
+  "disassembler.backend": {
+    "label": "역어셈블러",
+    "description": "read와 eval의 dsm 네임스페이스 분석 선택자 백엔드; 실행 파일 직접 읽기는 메타데이터만 표시. Auto는 IDA Pro가 설치되어 있으면 IDA Pro, 없으면 Ghidra(첫 분석 시 내려받음) 사용; Binary Ninja는 선택한 경우에만 사용",
+    "options": {
+      "auto": {
+        "label": "자동",
+        "description": "idalib가 있는 설치를 찾으면 IDA Pro, 없으면 Ghidra; Binary Ninja는 절대 자동 선택 안 함"
+      },
+      "none": {
+        "label": "없음",
+        "description": "실행 파일 메타데이터만; 분석 비활성화"
+      }
+    }
+  },
+  "disassembler.idleCloseSec": {
+    "label": "유휴 종료 시간 초과",
+    "description": "이 초보다 오래 유휴인 미사용 데이터베이스를 저장하고 종료(0 = 안 함); 유지 중인 dsm 핸들은 열린 상태 유지. exec 네임스페이스는 재열 때 초기화",
+    "options": {
+      "0": "안 함",
+      "300": "5분",
+      "900": "15분",
+      "1800": "30분",
+      "3600": "1시간"
+    }
+  },
+  "disassembler.maxOpen": {
+    "label": "최대 열린 데이터베이스",
+    "description": "프로젝트당 동시에 여는 데이터베이스 최대 수(각각 omp ps의 disasm 단위, 백엔드와 바이너리 이름 표시); 새로 열면 미사용 유휴 하나를 제거. 끝나면 유지 중인 dsm 핸들 종료"
+  },
+  "extensionHandlers.modeControl": {
+    "label": "확장 모드 제어",
+    "description": "확장이 ctx.sessionModes.set()으로 plan, vibe, goal, loop 모드에 들어가고 나갈 수 있게 허용; 모드 상태 읽기는 계속 가능"
+  },
+  "extensionRenderers.assistantText": {
+    "label": "확장 답변 렌더러",
+    "description": "확장이 어시스턴트 답변 그림 방식을 바꾸고, 답변을 제자리에서 다시 그리고, 자체 링크 클릭을 받을 수 있게 허용; 세션, 내보내기, 모델 컨텍스트는 작성된 답변 그대로 유지"
+  },
+  "extensionRenderers.transcriptPresenters": {
+    "label": "확장 대화 표시기",
+    "description": "확장이 도구 호출 같은 대화 블록을 전체, 간결한 행 하나, 또는 숨김으로 그릴 수 있게 허용; 세션, 내보내기, 모델 컨텍스트는 변하지 않음"
+  },
+  "find.timeoutMs": {
+    "label": "찾기 시간 초과",
+    "description": "find 도구 호출 하나에 허용하는 실제 시간(ms, 1000~600000). 느리거나 직렬인 judge에 높이기; 초과 시 find는 지금까지 확인한 히트 반환",
+    "options": {
+      "20000": "20초",
+      "60000": "1분",
+      "120000": "2분",
+      "300000": "5분",
+      "600000": "10분"
+    }
+  },
+  "find.verifyModel": {
+    "label": "찾기 검증 모델",
+    "description": "find의 구절 검증에 judge 역할보다 먼저 시도하는 모델 선택자(예: openrouter/liquid/d1-ultra); 파일명과 스케치 순위는 judge 역할에 유지. 미설정이면 judge 역할도 검증"
+  },
+  "ghidra.installDir": {
+    "label": "Ghidra 설치 디렉터리",
+    "description": "Ghidra 12+ 설치 디렉터리(Ghidra/application.properties 포함); 비어 있으면 $GHIDRA_INSTALL_DIR, Homebrew, 없으면 ~/.omp/ghidra의 관리 내려받기 사용"
+  },
+  "ghidra.python": {
+    "label": "Ghidra Python",
+    "description": "pyghidra를 임포트할 수 있는 Python 인터프리터; 비어 있으면 설치에 번들된 휠로 만든 관리 venv 사용"
+  },
+  "gitlab.enabled": {
+    "label": "GitLab CLI",
+    "description": "gitlab 도구 활성화(op 기반 디스패치: 프로젝트, 파일, 이슈, 병합 요청, 토론, 검색, 체크아웃, 푸시, CI 파이프라인 워크플로)"
+  },
+  "images.questionRouting": {
+    "label": "이미지 질문 라우팅",
+    "description": "read의 ?q= 이미지 질문에 답하는 모델. Auto는 vision 역할, 기본 역할, 활성 모델 순으로 시도한 뒤 사용 가능한 vision 모델(다른 제공자일 수 있음); Active는 활성 모델만 사용하고 이미지를 읽을 수 없으면 실패",
+    "options": {
+      "auto": {
+        "label": "자동",
+        "description": "vision 역할, 기본 역할, 활성 모델, 그다음 vision 모델."
+      },
+      "active": {
+        "label": "활성 모델만",
+        "description": "이미지를 다른 모델이나 제공자에 절대 보내지 않음."
+      }
+    }
+  },
+  "mcp.builtinTransforms": {
+    "label": "MCP 내장 변환",
+    "description": "omp 자체 도구가 대체하는 인식된 MCP 서버 건너뛰기(eval이 JavaScript를 실행하는 동안의 Codex node_repl 등)"
+  },
+  "mcp.evalNamespaces": {
+    "label": "MCP eval 네임스페이스",
+    "description": "각 MCP 서버를 최상위 도구나 도구 명령 대신 eval 전역으로 노출(github.create_issue(...) 형태)"
+  },
+  "mcp.idleStopMinutes": {
+    "label": "MCP 유휴 중지",
+    "description": "이 분 동안 사용하지 않은 공유 MCP 서버 중지; 다음 요청에서 재시작"
+  },
+  "mcp.shared": {
+    "label": "공유 MCP 서버",
+    "description": "MCP 서버를 데몬으로 실행해 모든 omp 인스턴스가 서버마다 프로세스 하나와 캐시된 도구 카탈로그 공유. 세션을 유지하는 서버는 인스턴스마다 프로세스 하나 유지(사용 불가 시 개인 서버로 폴백)"
+  },
+  "out.enabled": {
+    "label": "Out",
+    "description": "에이전트가 out://에 써서 턴을 끝내지 않고 작업 중간에 답할 수 있게 허용; 응답처럼 표시. 미설정: 대화형 TUI에서는 켜짐, 프린트, RPC, ACP에서는 꺼짐"
+  },
+  "spotlight.experiment.enabled": {
+    "label": "Spotlight 실험",
+    "description": "Stencil Spotlight로 도구 출력을 모양내고 find 결과를 순위를 매기며 모양낸 결과를 세션에 기록"
+  },
+  "ssh.multiplexing": {
+    "label": "SSH 멀티플렉싱",
+    "description": "ssh:// 읽기와 쓰기, 프로브에 호스트마다 OpenSSH ControlMaster 연결 하나 공유. 비활성화하면 ControlMaster/ControlPath/ControlPersist 옵션을 넘기지 않아 ssh_config(또는 ssh 래퍼)가 그대로 적용되고 호출마다 연결을 새로 엶"
+  },
+  "todo.backend": {
+    "label": "할 일 백엔드",
+    "description": "할 일 목록을 미러링할 확장; Native는 세션에만 유지"
+  },
+  "todo.midRunNudges": {
+    "label": "실행 중 할 일 알림",
+    "description": "Todo Reminders 필요. 긴 턴이 계속 변경하는 동안 할 일 목록 업데이트를 얼마나 자주 상기시킬지",
+    "options": {
+      "off": {
+        "label": "꺼짐",
+        "description": "실행 중 절대 상기시키지 않음"
+      },
+      "capped": {
+        "label": "제한",
+        "description": "편집이나 명령 12개 뒤에 알림, 할 일 목록이 바뀌거나 메시지를 보내기 전까지 최대 두 번"
+      },
+      "backoff": {
+        "label": "백오프",
+        "description": "간격을 두 배로 늘리며 계속 알림: 12, 24, 48, 96 뒤에는 편집이나 명령 192개마다"
+      }
+    }
+  },
+  "tools.commandDocs": {
+    "label": "도구 명령 프롬프트 문서",
+    "description": "마운트된 명령 중 무엇의 `--help` 텍스트를 시스템 프롬프트에 인라인할지 선택. Built-ins는 코어 도구를 인라인으로 유지하고 MCP와 확장 도구는 온디맨드로 유지",
+    "options": {
+      "inline": {
+        "label": "모든 명령",
+        "description": "마운트된 모든 명령의 도움말 인라인."
+      },
+      "builtins": {
+        "label": "내장 전용",
+        "description": "내장 도움말 인라인; MCP와 확장 도움말은 온디맨드."
+      },
+      "catalog": {
+        "label": "카탈로그만",
+        "description": "모든 명령 나열; `--help`는 온디맨드 실행."
+      }
+    }
+  },
+  "tools.commandInline": {
+    "label": "도구 명령 인라인 도움말",
+    "description": "도구 명령 프롬프트 문서가 Built-ins Only일 때 이름이 이 glob 패턴과 맞는 동적 명령도 인라인으로 추가(예: mcp__context_mode_*). Catalog Only는 이 설정 무시"
+  },
+  "tools.commandNotices": {
+    "label": "도구 명령 마운트 알림",
+    "description": "MCP나 확장 도구가 명령으로 마운트되거나 언마운트될 때 알림 표시; 모델은 다음 프롬프트에서 변경을 알게 됨"
+  },
+  "tools.commands": {
+    "label": "도구 명령",
+    "description": "요청마다 스키마를 보내지 않고 스키마에서 만든 `--help`와 함께 흔치 않게 쓰는(발견 가능한) 도구를 bash 명령으로 마운트. bash 도구 필요: 없는 세션은 활성화된 모든 도구를 최상위 유지. 비활성화하면 활성화된 모든 도구를 최상위로 노출"
+  },
+  "wait.idleTimeout": {
+    "label": "대기 유휴 시간 초과",
+    "description": "`wait`가 에이전트 자체 백그라운드 작업과 서비스에 새로움이 없이 블록하는 시간; 지나면 실행 중 스냅샷 반환. Ladder: 5초, 연속 대기에는 4분. 기간이면 그 창을 매번 사용. None: 끝난 작업이나 서비스, 메시지, 조향, 인터럽트만 종료. 답변 대기는 ladder 유지",
+    "options": {
+      "ladder": {
+        "label": "Ladder",
+        "description": "기본값; 5초, 연속 대기에는 4분"
+      },
+      "1m": "1분",
+      "5m": "5분",
+      "15m": "15분",
+      "30m": "30분",
+      "1h": "1시간",
+      "none": {
+        "label": "없음",
+        "description": "작업이나 서비스가 끝날 때까지, 또는 메시지가 올 때까지 블록"
+      }
+    }
   }
 }

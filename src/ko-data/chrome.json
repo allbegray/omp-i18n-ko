@@ -72,7 +72,11 @@
     ["Tiny Model", "소형 모델"],
     ["Protocol", "프로토콜"],
     ["Timeouts", "타임아웃"],
-    ["Privacy", "프라이버시"]
+    ["Privacy", "프라이버시"],
+    ["Find", "찾기"],
+    ["Disassembler", "역어셈블러"],
+    ["Ghidra", "Ghidra"],
+    ["Binary Ninja", "Binary Ninja"]
   ],
   "pairs": [
     ["Max In-Flight Requests", "최대 동시 요청"],

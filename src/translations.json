@@ -2,8 +2,8 @@
   "_meta": {
     "name": "omp-i18n-ko",
     "version": "0.1.0",
-    "ompBaseline": "18.11.1",
-    "updated": "2026-10-16",
+    "ompBaseline": "19.4.4",
+    "updated": "2026-12-05",
     "note": "Full-string matching tiers: exact / labels+state / statePatterns / textPatterns. No substring surgery. Command/feature keywords are annotated as 한국어(english) per D10."
   },
 
@@ -47,6 +47,11 @@
     "List all configured SSH hosts": "설정된 SSH 호스트 전체 목록",
     "Remove an SSH host": "SSH 호스트 제거",
 
+    "Manage saved and session secrets (list, add, rm)": "저장·세션 비밀(secrets) 관리 (목록, 추가, 제거)",
+    "List saved and session-only secrets": "저장·세션 전용 비밀(secrets) 목록",
+    "Save a secret using hidden input": "숨김 입력으로 비밀(secrets) 저장",
+    "Remove a saved secret": "저장된 비밀(secrets) 제거",
+
     "Show help message": "도움말 표시",
     "Start a new session": "새 세션 시작",
     "Reset provider stream state without changing the local transcript": "로컬 기록은 그대로, 제공자 스트림 상태만 초기화(fresh)",
@@ -61,8 +66,11 @@
     "Strip image blocks": "이미지 블록 제거",
     "Drop all thinking blocks": "모든 사고 블록 제거",
     "Summarize the session into a handoff document and compact in place": "세션을 핸드오프 문서로 요약하고 그 자리에서 압축(compact)",
+    "Generate a handoff summary in the background and compact in place": "백그라운드에서 핸드오프 요약 생성 후 그 자리에서 압축(compact)",
+    "Compact in the background with a handoff summary (alias for /compact handoff)": "백그라운드에서 핸드오프 요약으로 압축(compact) (/compact handoff 별칭)",
     "Resume a different session": "다른 세션 재개",
     "Pin or unpin a session at the top of the resume list": "재개 목록 맨 위에 세션 고정/해제",
+    "Unpin a session from the top of the resume list": "재개 목록 맨 위에서 세션 고정 해제(unpin)",
     "Ask a side question, or browse this session's BTW history": "곁가지 질문, 또는 이 세션의 BTW 기록 열람",
     "Run a full background agent on tangential work": "곁가지 작업에 풀 백그라운드 에이전트 실행",
     "Forge a TTSR rule from a complaint to stop a recurring behavior": "반복 행동을 멈출 TTSR 규칙을 불만에서 생성",
@@ -96,6 +104,7 @@
     "List this session's workspace directories": "이 세션의 워크스페이스 디렉터리 목록",
     "Exit the application": "애플리케이션 나가기",
     "Restart omp with the same launch flags, resuming this session": "같은 실행 플래그로 omp 재시작 (이 세션 재개)",
+    "Restart omp with the same launch flags, resuming this session and its running subagents": "같은 실행 플래그로 omp 재시작 (이 세션과 실행 중인 서브에이전트 재개)",
 
     "Manage marketplace plugin sources and installed plugins": "마켓플레이스(marketplace) 소스와 설치된 플러그인(plugins) 관리",
     "Add a marketplace source": "마켓플레이스(marketplace) 소스 추가",
@@ -113,6 +122,7 @@
     "Enable an installed plugin": "설치된 플러그인(plugins) 켜기",
     "Disable an installed plugin": "설치된 플러그인(plugins) 끄기",
     "Reload all plugins (skills, commands, hooks, tools, agents, MCP)": "모든 플러그인(plugins) 다시 로드 (스킬, 명령어, 훅, 도구, 에이전트, MCP)",
+    "Reload plugin skills, commands, agents, and MCP (restart for extension hooks/tools)": "플러그인(plugins)의 스킬·명령어·에이전트·MCP 다시 로드 (확장 훅/도구는 재시작 필요)",
 
     "Plan, run, inspect, import, and compare OMP-native security scans": "OMP 네이티브 보안(security) 스캔 계획·실행·조회·가져오기·비교",
     "Create an immutable security scan plan": "변경 불가 보안(security) 스캔 계획 생성",
@@ -146,6 +156,8 @@
 
     "Switch model for this session": "이 세션의 모델(model) 전환",
     "Toggle fast service (OpenAI service_tier=priority or ultrafast, Anthropic speed=fast, Google priority)": "고속(fast) 서비스 토글 (OpenAI service_tier=priority 또는 ultrafast, Anthropic speed=fast, Google priority)",
+    "Toggle fast service (priority tier)": "고속(fast) 서비스 토글 (priority 티어)",
+    "Toggle Ultrafast service on supported OpenAI-family models": "지원 OpenAI 계열 모델에서 울트라패스트(ultrafast) 서비스 토글",
     "Enable fast mode (priority tier)": "고속(fast) 모드 켜기 (priority 티어)",
     "Enable Ultrafast (OpenAI API, or Codex models that offer it)": "울트라패스트(fast ultra) 켜기 (OpenAI API 또는 지원하는 Codex 모델)",
     "Disable fast mode": "고속(fast) 모드 끄기",
@@ -176,9 +188,18 @@
     "Show extended context status": "확장 컨텍스트(extended-context) 상태 표시",
 
     "Toggle the native computer-use eval prelude for this session": "이 세션의 네이티브 컴퓨터 사용(computer) eval prelude 토글",
+    "Toggle computer use for this session": "이 세션의 컴퓨터 사용(computer) 토글",
     "Enable computer use for this session": "이 세션에서 컴퓨터 사용(computer) 켜기",
     "Disable computer use for this session": "이 세션에서 컴퓨터 사용(computer) 끄기",
     "Show computer use status": "컴퓨터 사용(computer) 상태 표시",
+
+    "Show or set sampling overrides for this session (provider support varies)": "이 세션의 샘플링(sampling) 재정의 표시·설정 (제공자별 지원 상이)",
+    "a finite non-negative number": "유한한 음이 아닌 수",
+    "a number from 0 to 1": "0부터 1 사이의 수",
+    "a non-negative integer": "음이 아닌 정수",
+
+    "Send a prompt later: after a duration, at a time, or when the rate limit resets": "기간 후·지정 시각·레이트 리밋 리셋 시 프롬프트 전송(schedule)",
+    "List scheduled prompts": "예약된 프롬프트(schedule) 목록",
 
     "Build (or reuse) an eval for an LLM flow, then hillclimb it unattended": "LLM 흐름의 eval 구축(또는 재사용) 후 무인 개선 반복",
     "Arm, restart, or cancel a one-shot model handoff": "일회성 모델 핸드오프 준비·재시작·취소",
@@ -208,6 +229,7 @@
     "Show session info and stats": "세션 정보·통계 표시",
     "Delete current session and return to selector": "현재 세션 삭제 후 선택기로 돌아가기",
     "Pin a stored OAuth account to the current provider for this session": "이 세션에서 저장된 OAuth 계정을 현재 제공자에 고정",
+    "Unpin the current provider's account so it is selected automatically again": "현재 제공자 계정 고정 해제(unpin) (자동 선택 재개)",
     "Show async background jobs status": "비동기 백그라운드 작업(jobs) 상태 표시",
     "Show full, untruncated command lines": "잘리지 않은 전체 명령줄 표시",
     "Cancel a running background job": "실행 중인 백그라운드 작업 취소",
@@ -221,11 +243,17 @@
 
     "Show tools currently visible to the agent": "현재 에이전트에게 보이는 도구(tools) 표시",
     "Show estimated context usage breakdown": "예상 컨텍스트(context) 사용량 분석 표시",
+    "Browse context usage and detailed content": "컨텍스트(context) 사용량과 상세 내용 열람",
+    "Open a session local:// file in $EDITOR (picker when no name given)": "$EDITOR로 세션 local:// 파일 열기 (이름 없으면 선택기)",
     "Open Extension Control Center dashboard": "확장(extensions) 제어 센터 대시보드 열기",
     "Open the agents hub (per-agent model, prewalk, and advisor)": "에이전트(agents) 허브 열기 (에이전트별 모델, prewalk, 어드바이저)",
     "Open the git UI (split diff viewer, staging, commit composer)": "git UI 열기 (분할 diff 뷰어, 스테이징, 커밋 작성기)",
+    "Commit only the changes this agent and its subagents made": "이 에이전트와 서브에이전트가 만든 변경만 커밋(commit)",
     "Open the live Agent Hub": "라이브 에이전트 허브 열기",
+    "Open the live Agent Hub (subagents, including finished ones)": "종료된 서브에이전트 포함, 라이브 에이전트 허브(hub) 열기",
     "Rewind to a previous message, keeping the old path as a branch": "이전 메시지로 되감기 (이전 경로는 브랜치로 보존)",
+    "Rewind to a previous message in a new session, keeping this one unchanged": "현재 세션은 변경하지 않고 새 세션에서 이전 메시지로 되감기",
+    "Forget every file and folder approval Ask and remember has recorded": "기록된 파일·폴더 승인(Ask and remember) 전부 삭제",
     "Fork this session, or open it in a multiplexer pane or window": "이 세션 포크 또는 멀티플렉서 페인/창에서 열기",
     "Open the fork in a new terminal pane": "새 터미널 페인에서 포크 열기",
     "Open the fork in a new multiplexer window": "새 멀티플렉서 창에서 포크 열기",
@@ -257,7 +285,9 @@
     "Search the skill registry": "스킬(skills) 레지스트리 검색",
     "Install registry skills": "레지스트리 스킬(skills) 설치",
     "List installed registry skills": "설치된 레지스트리 스킬(skills) 목록",
-    "Update registry skills within their ranges": "레지스트리 스킬(skills) 범위 내 업데이트"
+    "Update registry skills within their ranges": "레지스트리 스킬(skills) 범위 내 업데이트",
+    "Search, install, and update registry skills; review learned skills": "레지스트리 스킬(skills) 검색·설치·업데이트; 학습된 스킬 검토",
+    "Review learned (auto-learn) skills and their provenance": "학습된 자동 학습(auto-learn) 스킬과 출처 검토"
   },
 
   "labels": {
@@ -282,11 +312,13 @@
     "Plan": "계획(plan)",
     "Plan review": "계획 검토(plan-review)",
     "Presets": "프리셋(modelpreset)",
+    "Scheduled": "예약(schedule)",
     "Skill listing": "스킬 목록(skillful)",
     "Slow mode": "저속(slow) 모드",
     "Thinking": "추론(thinking)",
     "Todos": "할 일(todo)",
     "Tools": "도구(tools)",
+    "Ultrafast": "울트라패스트(ultrafast)",
     "Vibe": "바이브(vibe)"
   },
 
@@ -344,7 +376,9 @@
     { "pattern": "^(\\d+) open \\((\\d+) in progress, (\\d+) done\\)$", "replacement": "$1개 열림 (진행 중 $2개, 완료 $3개)" },
     { "pattern": "^(\\d+) guests?$", "replacement": "게스트 $1명" },
     { "pattern": "^(\\d+)% used$", "replacement": "$1% 사용됨" },
-    { "pattern": "^waiting for (.+) callback$", "replacement": "$1 콜백 대기 중" }
+    { "pattern": "^waiting for (.+) callback$", "replacement": "$1 콜백 대기 중" },
+    { "pattern": "^context (\\d+)% used$", "replacement": "컨텍스트(context) $1% 사용됨" },
+    { "pattern": "^(\\d+)$", "replacement": "$1개" }
   ],
 
   "textPatterns": [

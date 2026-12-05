@@ -94,6 +94,20 @@ omp(oh-my-pi) 한국어 언어팩 프로젝트. 그릴링 완료 (2026-10-16). �
   - 용어: provider = **제공자**(공급자 금지). 슬래시 메뉴와 설정 패널 표기가 같아야 한다. 설정 패널 Memory 탭은 **메모리**(기억 금지). 그 밖의 용어집은 D9.
   - 정리 결과: 제공자 47곳·em-dash 30곳(ko-data 21)·합쇼체 6곳·연결어미 쉼표 1곳·번역투 4종 수정. 잔여 패턴 스캔 0건, `bun test` 51개 통과.
 
+- **D16. omp 19.4.3 대응: 한국어 설정 패널 비활성화** (2026-12-05). omp 19.4.3의 pi-tui 리액티브 재작성으로 `overlays/settings-selector` 등이 제거됐다. 19.x 로더는 리터럴 스펙을 로드 시점에 해석해 실패하면 `PiTuiImportError`를 던지며, 이 경로가 확장 전체 로드를 죽였다(RPC 부팅 실측). 신규 `SettingsWindow`(tsx)도 확장 모듈에서 임포트 불가(프로브 실측: `config/settings-defs`·`config/settings`·`config/registry`·`config/all-settings`는 해석되지만 `ui/overlays/settings/settings`는 tsx/js 변형 포함 해석 실패).
+  - 조치: D11의 폴백 규칙 적용. 한국어 패널을 비활성화하고 내장 영문 `/settings`로 폴백한다. `/ko settings`는 사용 불가 안내만 표시한다. 설정 패널 코드, 라인 번역기(`line-translate`), `ko-data`를 제거한다.
+  - 슬래시 메뉴 번역은 유지하고 19.4.3 신규 문구 exact 27개, labels 2개(`Ultrafast`, `Scheduled`), statePatterns 2개(`context N% used`, bare 숫자)를 추가한다. 기준 버전을 v19.4.3으로 갱신한다.
+
+- **D17. 한국어 설정 패널 복원: 자체 `ExtensionRows` 렌더링** (2026-12-05). D16의 패널 비활성화를 대체한다. omp 19.4.4 프로브 실측에서 호스트 설정 컴포넌트(`ui/overlays/settings/settings` 및 변형)는 확장 로더의 번들 레지스트리에 없어 어떤 리터럴 스펙으로도 임포트되지 않는다(해석 가능 스펙은 `config/settings-defs`·`config/registry`·`config/all-settings`·`config/settings`·`config/settings-ui`·`extensibility/plugins/settings-host`·`@oh-my-pi/pi-tui`·`@oh-my-pi/pi-tui/driver/session`뿐).
+  - 조치: 패널을 자체 구현한다. `src/ko/settings-panel.ts`가 호스트 설정 레지스트리(`lookup`/`orderedSettings`/싱글턴 스코프)에서 항목·값을 읽고 쓰고, `ctx.ui.custom`에 `ExtensionRows` 뷰로 렌더링한다. 표시 조건(`CONDITIONS`)과 환경 변수 노트는 호스트 구현을 복제하되 노트는 한국어로 붙인다. ko-data 번역은 19.4.4 기준 518개로 맞춘다(신규 121개 번역 추가, 낡은 15개 제거, 그룹 이름 4개 추가).
+  - 한계: 플러그인 페이지와 테마·상태줄 미리보기는 제공하지 않는다(호스트 내부 컴포넌트 재사용 불가). 테마 등 런타임 옵션은 호스트 내부 레지스트리를 가져올 수 없으면 텍스트 편집으로 대체한다. enumValues만 있는 설정도 텍스트 편집으로 처리한다(파싱 검증은 호스트가 담당).
+  - 폴백 규칙 유지: 로더가 해석하는 리터럴 스펙만 동적 임포트하고 전부 `try/catch`로 격리한다. 패널을 열 수 없으면 한국어 안내와 함께 내장 영문 `/settings`로 폴백한다(D11).
+
+- **D18. 공장 초기화 기능 추가** (2026-12-05). 설정 패널 목록 화면에서 `R` 키를 누르면 공장 초기화 확인 화면을 연다. Enter 2회로 확인한 뒤에만 실행한다.
+  - 범위: 전체 레지스트리 설정 686개(setupVersion 포함 내부 설정)를 전역 레이어에서 unset하고, 인증 정보(agent.db), 세션 기록(sessions, history.db), 통계(stats.db), 캐시와 모델 DB, 설치된 스킬 디렉터리(skills, managed-skills) 등 데이터 파일을 삭제한다. 직접 만든 확장·명령 파일(extensions, commands, themes)과 설치된 플러그인은 보존한다. 한국어 팩을 포함해 설치된 플러그인은 유지되며 재실행 후에도 그대로 동작한다. 완료 후 omp가 종료되고, 다시 실행하면 처음 설치한 것처럼 온보딩부터 시작한다.
+  - 항목별 리셋: 텍스트 편집에서 빈 값을 제출하면 해당 설정을 unset한다. 호스트 내장 패널과 같은 제스처이며, 문자열 설정에 빈 문자열을 쓰는 동작을 대체한다.
+  - 한계: unset은 전역 레이어만 지운다. 프로젝트 설정(`.omp/`)과 환경 변수로 정해진 값은 유지된다. 데이터 파일을 지울 수 없었다면 완료 화면에 그 사실을 표시한다.
+
 ## 그릴링 종료 (2026-10-16)
 
 프론티어 소진. 모든 결정 확정. 구현 시작.

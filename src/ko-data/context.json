@@ -420,5 +420,18 @@
   "ttsr.disabledRules": {
     "label": "비활성 규칙",
     "description": "완전히 무시할 규칙 이름 (기본 제공·사용자 규칙 모두 적용)"
+  },
+  "compaction.handoffTimeoutSeconds": {
+    "label": "전환 시간 초과",
+    "description": "핸드오프 문서 생성에 허용하는 초; 초과하면 실패하고 자동 압축이 다음 방법으로 시도; 0은 제한 해제",
+    "options": {
+      "0": {
+        "label": "꺼짐",
+        "description": "시간 제한 없음"
+      },
+      "300": "5분",
+      "600": "10분",
+      "1800": "30분"
+    }
   }
 }

@@ -202,5 +202,35 @@
   "hindsight.mentalModelAutoSeed": {
     "label": "Hindsight 멘탈 모델 자동 시드",
     "description": "세션 시작 시 뱅크에 아직 없는 내장 멘탈 모델(project-conventions, project-decisions, user-preferences)을 생성."
+  },
+  "hindsight.globalScope": {
+    "label": "Hindsight 전역 범위",
+    "description": "retain과 learn이 scope: global을 쓸 수 있게 허용; 프로젝트 태그 없이 메모리를 저장해 모든 프로젝트에서 회상. 전역 또는 프로젝트별 태그 범위 지정 필요"
+  },
+  "mnemopi.embeddingInputType": {
+    "label": "Mnemopi 임베딩 입력 타입",
+    "description": "임베딩 API 요청에 input_type 전송(회상은 query, 저장된 메모리는 passage); NVIDIA NIM 비대칭 임베더에 필요"
+  },
+  "mnemopi.embeddingQueryPrefix": {
+    "label": "Mnemopi 임베딩 쿼리 접두사",
+    "description": "임베딩 전 회상 쿼리 앞에 붙이는 텍스트(지도 최적화 임베더용: Qwen3-Embedding, E5); 저장된 메모리는 그대로 임베딩"
+  },
+  "mnemopi.recallRelevance": {
+    "label": "Mnemopi 회상 관련성",
+    "description": "자동 회상한 메모리를 주입하기 전에 judge 모델 역할에 작업 관련성을 묻기",
+    "options": {
+      "auto": {
+        "label": "자동",
+        "description": "네이티브 judge 백엔드를 쓸 때만 거르기; 아니면 모든 회상 메모리 주입"
+      },
+      "on": {
+        "label": "항상 켜짐",
+        "description": "judge 역할이 해석되는 모델로 거르기; 온디바이스 judge는 시간 안에 일부 메모리에만 답할 수 있음"
+      },
+      "off": {
+        "label": "꺼짐",
+        "description": "절대 거르지 않음; 모든 회상 메모리를 주입"
+      }
+    }
   }
 }

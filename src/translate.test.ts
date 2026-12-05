@@ -147,6 +147,35 @@ describe("effort level descriptions", () => {
   });
 });
 
+describe("omp 19.4.3 additions", () => {
+  test("new exact entries", () => {
+    expect(t.translateText("Commit only the changes this agent and its subagents made")).toBe(
+      "이 에이전트와 서브에이전트가 만든 변경만 커밋(commit)",
+    );
+    expect(t.translateText("Restart omp with the same launch flags, resuming this session and its running subagents")).toBe(
+      "같은 실행 플래그로 omp 재시작 (이 세션과 실행 중인 서브에이전트 재개)",
+    );
+    expect(t.translateText("Compact in the background with a handoff summary (alias for /compact handoff)")).toBe(
+      "백그라운드에서 핸드오프 요약으로 압축(compact) (/compact handoff 별칭)",
+    );
+    expect(t.translateText("Forget every file and folder approval Ask and remember has recorded")).toBe(
+      "기록된 파일·폴더 승인(Ask and remember) 전부 삭제",
+    );
+  });
+
+  test("sampling argument texts", () => {
+    expect(t.translateText("a finite non-negative number")).toBe("유한한 음이 아닌 수");
+    expect(t.translateText("a number from 0 to 1")).toBe("0부터 1 사이의 수");
+    expect(t.translateText("a non-negative integer")).toBe("음이 아닌 정수");
+  });
+
+  test("new labels and state patterns", () => {
+    expect(t.translateText("Ultrafast: on")).toBe("울트라패스트(ultrafast): 켜짐");
+    expect(t.translateText("Scheduled: 2")).toBe("예약(schedule): 2개");
+    expect(t.translateText("Compact: context 40% used")).toBe("압축(compact): 컨텍스트(context) 40% 사용됨");
+  });
+});
+
 describe("robustness", () => {
   test("empty table is a no-op translator", () => {
     const empty = createTranslator({});

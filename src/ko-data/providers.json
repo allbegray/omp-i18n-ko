@@ -18,24 +18,6 @@
       "300": "5분"
     }
   },
-  "providers.antigravityEndpoint": {
-    "label": "Antigravity 엔드포인트 모드",
-    "description": "google-antigravity 제공자(chat, search, image, discovery)의 엔드포인트 라우팅 전략",
-    "options": {
-      "auto": {
-        "label": "자동",
-        "description": "프로덕션 엔드포인트 시도, 5xx/429면 샌드박스로 페일오버"
-      },
-      "production": {
-        "label": "프로덕션만",
-        "description": "프로덕션 엔드포인트만 강제"
-      },
-      "sandbox": {
-        "label": "샌드박스만",
-        "description": "샌드박스 엔드포인트만 강제"
-      }
-    }
-  },
   "providers.fireworksTier": {
     "label": "Fireworks 티어",
     "description": "Fireworks 요청의 서빙 경로. Priority는 피크 시간 높은 신뢰성을 위해 더 비싼 `service_tier: \"priority\"` 전송; Standard는 생략. Fast(`-fast`) 모델은 무시; Fast는 자체 서빙 경로.",
@@ -403,24 +385,6 @@
       }
     }
   },
-  "codexResets.autoRedeem": {
-    "label": "Codex 저장 리셋 자동 사용",
-    "description": "저장된 Codex 레이트리밋 리셋 자동 소모: 턴이 막히고 다른 계정이 대신할 수 없을 때 소진된 5시간·주간 창으로 차단된 계정 복원, 곧 만료되는 크레딧 구조. 미설정=첫 사용 전 확인(프롬프트 UI가 없으면 5분 내 만료 리셋만 사용), 예=무확인 사용, 아니오=두 검사 모두 끔.",
-    "options": {
-      "unset": {
-        "label": "미설정",
-        "description": "적격성을 확인한 뒤 첫 저장 리셋 사용 전에 질문. 프롬프트 UI가 없으면 5분 내 만료되는 리셋만 사용."
-      },
-      "yes": {
-        "label": "예",
-        "description": "적격 저장 리셋을 묻지 않고 사용."
-      },
-      "no": {
-        "label": "아니오",
-        "description": "저장 리셋 자동 사용 검사 안 함."
-      }
-    }
-  },
   "codexResets.minBlockedMinutes": {
     "label": "Codex 자동 사용 최소 차단",
     "description": "자연 해제(소진된 5시간·주간 창 중 최신 리셋)가 최소 이 분 이상 남았을 때만 자동 사용(짧은 대기를 아끼려 희소 크레딧을 쓰지 않음). 올리면(예: 360) 5시간 전용 차단 무시."
@@ -432,24 +396,6 @@
   "codexResets.salvageHorizonHours": {
     "label": "Codex 리셋 구조 기한",
     "description": "자동 사용이 켜져 있을 때 채팅 창 중 하나에 유의미한 사용량이 있으면 만료 이 시간 전에 저장 리셋 사용. 0=조기 구조 비활성; 5분 내 만료 크레딧은 사용량과 무관하게 시도."
-  },
-  "claudeResets.autoRedeem": {
-    "label": "Claude 저장 리셋 자동 사용",
-    "description": "적격 Claude Cedar·Juniper 리셋 자동 소모. Cedar는 보장 한도에만 사용; Juniper는 단독 5시간 차단만 복구 가능. 미설정=첫 사용 전 확인(프롬프트 UI가 없으면 5분 내 만료 리셋만 사용), 예=무확인 사용, 아니오=차단 복구·만료 구조 모두 끔.",
-    "options": {
-      "unset": {
-        "label": "미설정",
-        "description": "실시간 적격성을 확인한 뒤 첫 Claude 리셋 사용 전에 질문. 프롬프트 UI가 없으면 5분 내 만료되는 리셋만 사용."
-      },
-      "yes": {
-        "label": "예",
-        "description": "적격 Claude 리셋을 묻지 않고 사용."
-      },
-      "no": {
-        "label": "아니오",
-        "description": "Claude 리셋 자동 사용 검사 안 함."
-      }
-    }
   },
   "claudeResets.minBlockedMinutes": {
     "label": "Claude 자동 사용 최소 차단",
@@ -500,5 +446,182 @@
   "secrets.enabled": {
     "label": "비밀 가리기",
     "description": "AI 제공자에 보내기 전 설정된 비밀을 난독화하고 자격 증명 형태 토큰을 가림"
+  },
+  "auth.unpausedProviders": {
+    "label": "일시정지 해제된 제공자",
+    "description": "일시정지한 제공자를 다시 켜기: 로그인, 토큰 갱신, 저장된 자격 증명 복원. 각 일시정지는 수용하는 계정 위험을 명시. 프로젝트 설정으로는 설정 불가"
+  },
+  "claudeResets.autoRedeem5h": {
+    "label": "Claude 저장된 리셋 자동 사용 (5h)",
+    "description": "Claude Cedar 또는 Juniper 리셋을 5시간 전용 블록과 커버하는 한도 중 가장 큰 값이 5h인 만료 예정 승인에 사용. unset은 사용 전 묻고 확인 없이 사용 안 함; yes는 묻지 않고 사용; no는 절대 사용 안 함",
+    "options": {
+      "unset": {
+        "label": "미설정",
+        "description": "사용 전 확인; 확인 없이 사용 안 함."
+      },
+      "yes": {
+        "label": "예",
+        "description": "대상 저장 리셋을 묻지 않고 사용."
+      },
+      "no": {
+        "label": "아니오",
+        "description": "이 창의 저장 리셋 절대 사용 안 함."
+      }
+    }
+  },
+  "claudeResets.autoRedeemFable": {
+    "label": "Claude Fable 리셋 자동 사용",
+    "description": "Fable 주간 사용량과 5h 창을 복원하는 Claude Fable 출시 리셋 사용. 이 설정만 적용. unset은 사용 전 묻고 확인 없이 사용 안 함; yes는 묻지 않고 사용; no는 절대 사용 안 함",
+    "options": {
+      "unset": {
+        "label": "미설정",
+        "description": "사용 전 확인; 확인 없이 사용 안 함."
+      },
+      "yes": {
+        "label": "예",
+        "description": "대상 저장 리셋을 묻지 않고 사용."
+      },
+      "no": {
+        "label": "아니오",
+        "description": "이 창의 저장 리셋 절대 사용 안 함."
+      }
+    }
+  },
+  "claudeResets.autoRedeemWeekly": {
+    "label": "Claude 저장된 리셋 자동 사용 (주간)",
+    "description": "Claude Cedar 리셋을 주간 또는 모델 범위 블록과 커버하는 한도 중 가장 큰 값이 주간인 만료 예정 승인에 사용. unset은 사용 전 묻고 확인 없이 사용 안 함; yes는 묻지 않고 사용; no는 절대 사용 안 함",
+    "options": {
+      "unset": {
+        "label": "미설정",
+        "description": "사용 전 확인; 확인 없이 사용 안 함."
+      },
+      "yes": {
+        "label": "예",
+        "description": "대상 저장 리셋을 묻지 않고 사용."
+      },
+      "no": {
+        "label": "아니오",
+        "description": "이 창의 저장 리셋 절대 사용 안 함."
+      }
+    }
+  },
+  "codexResets.autoRedeem5h": {
+    "label": "Codex 저장된 리셋 자동 사용 (5h)",
+    "description": "저장된 Codex 리셋을 5시간 전용 블록과 채팅 창 중 가장 큰 값이 5h인 만료 예정 크레딧에 사용. unset은 사용 전 묻고 확인 없이 사용 안 함; yes는 묻지 않고 사용; no는 절대 사용 안 함",
+    "options": {
+      "unset": {
+        "label": "미설정",
+        "description": "사용 전 확인; 확인 없이 사용 안 함."
+      },
+      "yes": {
+        "label": "예",
+        "description": "대상 저장 리셋을 묻지 않고 사용."
+      },
+      "no": {
+        "label": "아니오",
+        "description": "이 창의 저장 리셋 절대 사용 안 함."
+      }
+    }
+  },
+  "codexResets.autoRedeemWeekly": {
+    "label": "Codex 저장된 리셋 자동 사용 (주간)",
+    "description": "저장된 Codex 리셋을 주간 블록과 채팅 창 중 가장 큰 값이 주간인 만료 예정 크레딧에 사용. 짧은 429 대기만으로 알려진 블록은 Codex 창 양쪽 모두 필요. unset은 사용 전 묻고 확인 없이 사용 안 함; yes는 묻지 않고 사용; no는 절대 사용 안 함",
+    "options": {
+      "unset": {
+        "label": "미설정",
+        "description": "사용 전 확인; 확인 없이 사용 안 함."
+      },
+      "yes": {
+        "label": "예",
+        "description": "대상 저장 리셋을 묻지 않고 사용."
+      },
+      "no": {
+        "label": "아니오",
+        "description": "이 창의 저장 리셋 절대 사용 안 함."
+      }
+    }
+  },
+  "codexResets.expirySalvage": {
+    "label": "Codex 리셋 만료 구제",
+    "description": "채팅 창이 소진되지 않았어도 만료 임박한 저장 Codex 리셋 사용(전체 리셋은 남은 주간 여유를 버리고 창 재시작). 꺼짐: 자동 사용은 소진되어 막힌 계정만 복원하고 만료 예정 크레딧은 마지막 5분 기회 포함 그대로 만료"
+  },
+  "live.apiKey": {
+    "label": "실시간 엔드포인트 API 키",
+    "description": "실시간 엔드포인트에만 보내는 Bearer 키: 리터럴, 환경 변수 이름, 또는 !command"
+  },
+  "live.endpoint": {
+    "label": "실시간 엔드포인트",
+    "description": "Codex 대신 실시간 음성에 쓰는 OpenAI Realtime WebRTC 호환 서버(예: http://127.0.0.1:8080/v1)의 기본 URL; 비어 있으면 Codex 사용"
+  },
+  "live.sleepPrevention": {
+    "label": "실시간 절전 방지",
+    "description": "듣는 중과 턴 사이를 포함해 연결된 실시간 통화 전체 동안 머신을 깨워 두기; 수동 잠금은 계속 동작",
+    "options": {
+      "off": {
+        "label": "꺼짐",
+        "description": "에이전트 턴 중 power.sleepPrevention 외에는 아무것도 유지 안 함"
+      },
+      "idle": {
+        "label": "유휴 절전 방지",
+        "description": "시스템을 깨워 두기(macOS `caffeinate -i`)"
+      },
+      "display": {
+        "label": "디스플레이 절전 방지",
+        "description": "디스플레이의 유휴 절전도 방지(macOS `caffeinate -i -d`)"
+      }
+    }
+  },
+  "providers.cacheWarmingCompactPercent": {
+    "label": "캐시 브리지 압축 비율",
+    "description": "긴 도구 호출을 압축으로 브리지하기 전에 프롬프트가 도달해야 하는 컨텍스트 창 비율; 이 값과 토큰 한도 중 낮은 쪽 적용"
+  },
+  "providers.cacheWarmingCompactTokens": {
+    "label": "캐시 브리지 압축 토큰",
+    "description": "긴 도구 호출을 압축으로 브리지할 수 있는 프롬프트 토큰; 이 값과 창 비율 중 낮은 쪽 적용",
+    "options": {
+      "50000": "50K 토큰",
+      "100000": "100K 토큰",
+      "150000": "150K 토큰",
+      "200000": "200K 토큰",
+      "300000": "300K 토큰"
+    }
+  },
+  "providers.cacheWarmingStrategy": {
+    "label": "캐시 워밍 전략",
+    "description": "갱신이 이득이 없을 때 긴 도구 호출을 브리지하는 방법: 캐시 만료 전에 히스토리 압축, 또는 만료 그대로 두기",
+    "options": {
+      "auto": {
+        "label": "자동",
+        "description": "갱신 비용이 더 싼 사주기 범위 안에 있는 동안 갱신하고 이후 큰 프롬프트는 압축하거나 항목 만료"
+      },
+      "keepalive": {
+        "label": "유지",
+        "description": "절대 압축 안 함; 이득이 없을 때까지 갱신"
+      },
+      "compact": {
+        "label": "압축",
+        "description": "프롬프트가 브리지 압축 임계에 도달하면 첫 결정에서 압축"
+      }
+    }
+  },
+  "providers.openai-codex.daybreak": {
+    "label": "Codex Daybreak Blue",
+    "description": "대상 ChatGPT 계정에 Daybreak Blue 사이버 액세스 프로그램을 자동 요청. OpenAI는 모델 개선에 Daybreak Blue 세션 콘텐츠를 쓸 수 있음. 전용 Daybreak Blue 모델(gpt-daybreak-blue-*)은 적용 안 됨; Daybreak 세션으로 여전히 실행될 수 있음"
+  },
+  "providers.openaiExternalWebAccess": {
+    "label": "OpenAI 실시간 웹 검색",
+    "description": "OpenAI API 웹 검색이 실시간 페이지를 가져오게 허용. 꺼짐: 캐시된 인덱스만 검색하고 의료 모델은 임상 인덱스만 검색"
+  },
+  "providers.openaiResponsesWebsockets": {
+    "label": "OpenAI Responses WebSocket",
+    "description": "카탈로그가 지원하는 표준 Responses 모델에 선택 적용; 모델이나 요청의 false로 비활성화"
+  },
+  "providers.webKeyless": {
+    "label": "무키 웹 서비스",
+    "description": "웹 검색과 URL 읽기가 자격 증명 없이 써드파티 서비스를 쓸 수 있게 허용: 키리스 Parallel, Exa, Firecrawl, Keenable, Perplexity, Jina 리더, 스크랩 엔진(Startpage, DuckDuckGo, Ecosia, Google, Mojeek, Hacker News). 꺼짐: 설정한 서비스만 실행"
+  },
+  "speech.cloud": {
+    "label": "클라우드 음성 출력",
+    "description": "modelRoles.speech와 폴백에 설정한 클라우드 음성 모델(openai-speech/xai-tts)로 발화하고 각 발화 구간을 해당 엔드포인트에 전송. 꺼짐: 로컬 Phonon으로 발화 유지"
   }
 }

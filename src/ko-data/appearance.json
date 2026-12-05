@@ -147,10 +147,6 @@
     "label": "인라인 이미지 표시",
     "description": "터미널에 이미지를 인라인 렌더"
   },
-  "images.autoResize": {
-    "label": "이미지 자동 축소",
-    "description": "큰 이미지를 최대 2000x2000으로 축소해 모델 호환성 개선"
-  },
   "images.blockImages": {
     "label": "이미지 차단",
     "description": "이미지를 LLM 제공자로 보내지 않음"
@@ -301,10 +297,6 @@
     "label": "부드러운 스트리밍",
     "description": "청크가 도착하는 동안 어시스턴트 텍스트·스트리밍 도구 입력을 부드럽게 표시"
   },
-  "display.hideToolActivity": {
-    "label": "도구 활동 숨기기",
-    "description": "모델이 실행한 도구 호출·결과를 트랜스크립트에서 숨김"
-  },
   "display.showTokenUsage": {
     "label": "토큰 사용량 표시",
     "description": "어시스턴트 메시지에 턴별 토큰 사용량 표시"
@@ -350,5 +342,144 @@
         "description": "일반 제목: 아이콘·코드 없음"
       }
     }
+  },
+  "composer.providerIcon": {
+    "label": "제공자 아이콘",
+    "description": "네이티브 컴포저 바에서 모델 이름을 제공자 아이콘으로 시작: /model 허브에서 설정한 것(models.yml의 providerIcons), 없으면 해당 제공자의 Tern 로고"
+  },
+  "display.advisorCollapsedLines": {
+    "label": "어드바이저 접힌 줄 수",
+    "description": "접힌 어드바이저 카드가 헤더 아래에 표시하는 노트 줄 최대 수(0은 전체 미리보기 유지; 도구 출력 토글로 펼침)",
+    "options": {
+      "0": {
+        "label": "제한 없음",
+        "description": "기본값."
+      },
+      "1": "1줄",
+      "2": "2줄",
+      "3": "3줄",
+      "5": "5줄"
+    }
+  },
+  "display.shellVisualization": {
+    "label": "셸 시각화",
+    "description": "일반 셸 명령 대신 대화형 실행 시각화로 bash 명령 표시"
+  },
+  "display.toolActivity": {
+    "label": "도구 활동",
+    "description": "모델이 시작한 도구 호출의 대화 표시 방식(간결은 호출마다 상태 행 하나, 도구 출력 토글로 전체 카드 열기)",
+    "options": {
+      "detailed": {
+        "label": "상세",
+        "description": "인수와 출력 미리보기 포함 전체 도구 카드"
+      },
+      "concise": {
+        "label": "간결",
+        "description": "호출마다 행 하나: 시간, 상태, 도구, 의도; 인수와 출력 없음"
+      },
+      "hidden": {
+        "label": "숨김",
+        "description": "도구 호출과 결과를 대화에서 숨김"
+      }
+    }
+  },
+  "images.noAutoResize": {
+    "label": "원본 이미지 크기 유지",
+    "description": "모델 호환을 위해 큰 이미지를 최대 1568px로 줄이는 동작 중단: 첨부 이미지와 @file 이미지는 원본 크기 유지(제공자가 거부할 수 있음). 확장 before_agent_start 페이로드와 커스텀 메시지의 이미지는 어느 쪽이든 상한 유지. 확장 컨텍스트 훅이 추가한 이미지는 줄이지 않음(단, 모델이 디코딩할 수 없는 WebP는 켜짐일 때 원본 크기로 재인코딩)"
+  },
+  "tui.codeFrame": {
+    "label": "코드 블록 프레임",
+    "description": "리터럴 ``` 행 대신 언어를 실은 점선 헤어라인과 일반 헤어라인 사이에 코드 블록 그리기(들여쓴 블록 포함). 코드 행 선택은 같은 텍스트를 복사하고 블록 전체 선택은 ``` 펜스가 아닌 헤어라인을 복사. 일반 터미널 전용; 네이티브 뷰는 무시"
+  },
+  "tui.colorfulMarkdown": {
+    "label": "컬러풀 마크다운",
+    "description": "제목(수준별), 볼드와 이탤릭 텍스트, 인라인 코드, 표 헤더를 테마 ANSI 팔레트로 색칠. 꺼짐: 제목 색 하나와 일반 볼드/이탤릭 사용"
+  },
+  "tui.copyOnSelect": {
+    "label": "전체 화면 선택 시 복사",
+    "description": "전체 화면 텍스트 선택을 놓을 때 복사(기본 켜짐)"
+  },
+  "tui.exitTranscript": {
+    "label": "전체 화면 종료 대화",
+    "description": "종료 시 대화를 일반 화면에 기록. 꺼짐: 추가하지 않고 원래 화면 복원"
+  },
+  "tui.fullscreenMouse": {
+    "label": "전체 화면 마우스",
+    "description": "대화 선택, 스크롤바, 휠에 마우스 사용. 꺼짐: 선택은 터미널에 맡기고 키보드 스크롤 사용"
+  },
+  "tui.maxFps": {
+    "label": "초당 최대 프레임",
+    "description": "스트리밍 텍스트를 포함해 TUI가 다시 그리는 빈도의 상한. 키 입력 에코는 30fps 유지라 입력 창 반응성 유지"
+  },
+  "tui.motion": {
+    "label": "모션",
+    "description": "스피너, 쉬머, 장식 블링크/페이드, 설정과 시작 스플래시를 하나로 전환하는 스위치. 스트리밍 텍스트는 영향 없음(초당 최대 프레임 참조). 설정한 스피너 간격이 우선",
+    "options": {
+      "full": {
+        "label": "전체",
+        "description": "모든 애니메이션을 각자 설정대로(기본값)"
+      },
+      "reduced": {
+        "label": "축소",
+        "description": "스피너 250ms, 쉬머 없음, 블링크/페이드 없음, 설정 스플래시나 아웃트로 없음"
+      },
+      "none": {
+        "label": "없음",
+        "description": "정적 스피너와 제목, 쉬머 없음, 블링크/페이드 없음, 설정 스플래시나 아웃트로 없음"
+      }
+    }
+  },
+  "tui.renderEmbeds": {
+    "label": "임베디드 이미지와 페이지 렌더링",
+    "description": "에이전트가 <img>로 그림을, <iframe>으로 웹 페이지를 보여주도록 초대하고 원격 주소를 포함해 불러와 그래픽 표시 터미널에 인라인으로 그림"
+  },
+  "tui.screen": {
+    "label": "화면",
+    "description": "일반 터미널에서 세션이 그려지는 곳(Tern은 자체 방식): inline은 대화를 터미널 스크롤백에 유지, fullscreen은 대체 화면에 컴포저를 하단에 고정하고 대화는 omp 안에서 스크롤(PgUp/PgDn, Ctrl+Home/Ctrl+End, 마우스 휠)하며 종료 시 터미널에 기록(전체 화면 종료 대화가 꺼짐인 경우 제외). 끌어 선택하고 더블 클릭은 단어, 트리플 클릭은 줄 선택. ⇧+드래그(iTerm2는 Option+드래그)는 omp 선택 우회",
+    "options": {
+      "inline": {
+        "label": "인라인",
+        "description": "셸 프롬프트 아래에 그림; 확정 출력은 터미널 스크롤백으로"
+      },
+      "fullscreen": {
+        "label": "전체 화면",
+        "description": "대체 화면, 컴포저 하단 고정, 대화는 omp 안에서 스크롤"
+      }
+    }
+  },
+  "tui.scrollbar": {
+    "label": "전체 화면 스크롤바",
+    "description": "넘칠 때 전체 화면 스크롤바 표시(기본 켜짐)"
+  },
+  "tui.showLinkUrl": {
+    "label": "링크 URL",
+    "description": "이름 있는 마크다운 링크 뒤에 대상 URL을 괄호로 표시; 꺼짐은 터미널 하이퍼링크가 레이블을 클릭 가능하게 만드는 곳에서만 숨김"
+  },
+  "tui.spinnerInterval": {
+    "label": "스피너 간격 (ms)",
+    "description": "터미널 제목을 포함해 모든 스피너의 프레임 간격 밀리초; 0은 정적 글리프 표시. 미설정이면 Motion을 따름",
+    "options": {
+      "0": {
+        "label": "정적",
+        "description": "애니메이션 없음"
+      },
+      "80": {
+        "description": "초당 12.5프레임"
+      },
+      "250": {
+        "description": "초당 4프레임"
+      },
+      "1000": {
+        "description": "초당 1프레임"
+      }
+    }
+  },
+  "tui.titlePrefix": {
+    "label": "터미널 제목 접두사",
+    "description": "omp 터미널 제목 앞에 넣는 텍스트(예: 프로필별 이모지 '🔵 π > project'); 없으면 비움. 확장의 자체 제목은 그대로 표시"
+  },
+  "tui.wheelLines": {
+    "label": "전체 화면 휠 줄 수",
+    "description": "보고당 전체 화면 휠 행 수; 0은 제스처 속도를 따름"
   }
 }

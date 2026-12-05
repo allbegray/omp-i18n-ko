@@ -13,9 +13,10 @@
  * - sets the working message to "생각 중…";
  * - registers `/ko` (toggle / on / off / status / reload / settings; default ON);
  * - opens a Korean settings panel (`/ko settings`, or just type `/settings`)
- *   by reusing the host's own pi-tui settings component with translated data
- *   and chrome — every omp module is imported dynamically and any failure
- *   quietly falls back to the built-in English `/settings`.
+ *   rendered by this extension itself (an `ExtensionRows` view via
+ *   `ctx.ui.custom`) on the host settings registry with translated data —
+ *   every omp module is imported dynamically and any failure quietly falls
+ *   back to the built-in English `/settings`.
  *
  * Command names, model ids, MCP/SSH/LSP and other executable identifiers are
  * never touched. Translated text annotates command/feature keywords as
@@ -34,7 +35,7 @@ import { createTranslator, type TranslationTable, type Translator } from "./tran
 // We intentionally do not import from `@oh-my-pi/*`: omp injects the real
 // ExtensionAPI at runtime, and keeping the pack dependency-free means it can
 // load from any extensions directory. Types below only describe the slice of
-// the official API this pack touches (verified against omp v18.11.1).
+// the official API this pack touches (verified against omp v19.4.4).
 // ---------------------------------------------------------------------------
 
 interface AutocompleteItemLike {
@@ -76,7 +77,7 @@ interface ExtensionPiLike {
     name: string,
     options: { description?: string; handler: (args: string, ctx: HandlerContextLike) => unknown },
   ): void;
-  /** Merged package namespace of the host (`pi.pi`), used by the settings panel. */
+  /** Merged package namespace of the host (`pi.pi`), kept for structural parity. */
   pi?: { settings?: unknown } & Record<string, unknown>;
   getThinkingLevel?(): unknown;
   setThinkingLevel?(level: string): void;
@@ -374,7 +375,7 @@ export default function ompI18nKo(pi: ExtensionPiLike): void {
           notifyOn(
             ctx,
             size > 0
-              ? `한국어 UI: ${enabled ? "켜짐" : "꺼짐"} · 번역 ${size}개 · 설정 패널 ${panelText} · 기준 omp v18.11.1`
+              ? `한국어 UI: ${enabled ? "켜짐" : "꺼짐"} · 번역 ${size}개 · 설정 패널 ${panelText} · 기준 omp v19.4.4`
               : "한국어 UI: 번역 테이블 없음 (translations.json 로드 실패)",
           );
           return;

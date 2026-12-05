@@ -423,5 +423,117 @@
   "stream.redactPatterns": {
     "label": "추가 가리기 패턴",
     "description": "env/secrets.yml 값과 내장 자격 증명 형태에 더해 모든 스트림 행에서 가릴 추가 정규식"
+  },
+  "btw.inject": {
+    "label": "/btw 조향 주입",
+    "description": "/btw로 조향 프롬프트를 물으면 <inject> 태그로 초안을 작성하고 답변에 강조 표시; Alt+I(app.btw.inject)로 메인 세션에 전송"
+  },
+  "composer.predictionAlternatives": {
+    "label": "예측 대안",
+    "description": "예측 하나 대신 서로 다른 예측 최대 4개 요청(가능성 순). 고스트 텍스트는 초안과 일치하는 첫 예측을 표시하고 삽입 뒤 ⇥를 다시 눌러 다른 예측 선택. 같은 단일 요청으로 출력 토큰 소량 추가"
+  },
+  "git.childRepoDiscovery": {
+    "label": "하위 저장소 탐지",
+    "description": "저장소 밖에서 직접 하위 디렉터리를 스캔하고 하위 체크아웃이 하나면 상태줄, git/PR 조회, 프롬프트 컨텍스트에 채택"
+  },
+  "input.confirmClear": {
+    "label": "지우기 확인",
+    "description": "비어 있지 않은 프롬프트에서 ⌃C를 눌러 지우기 전 동작: 아무것도 안 함(즉시 지움), 잠시 안에 두 번째 누름 요구, 또는 확인 요청",
+    "options": {
+      "off": "꺼짐",
+      "double": "두 번 누름",
+      "confirm": "확인 요청"
+    }
+  },
+  "input.confirmExit": {
+    "label": "종료 확인",
+    "description": "빈 에디터에서 ⌃D를 눌러 종료하기 전 동작: 아무것도 안 함(즉시 종료), 잠시 안에 두 번째 누름 요구, 또는 확인 요청",
+    "options": {
+      "off": "꺼짐",
+      "double": "두 번 누름",
+      "confirm": "확인 요청"
+    }
+  },
+  "input.confirmInterrupt": {
+    "label": "턴 중단 확인",
+    "description": "실행 중인 메인 에이전트 턴에서 ⎋를 누르면 중단 전 확인; 중단 컨트롤은 즉시 중단"
+  },
+  "magicKeywords.chillax": {
+    "label": "chillax 키워드",
+    "description": "단독 chillax가 사고를 모델의 가장 낮은 노력으로 내리고(메시지별 노력을 지원하는 모델, 턴 중간에도) 숨겨진 알림을 덧붙이게 허용"
+  },
+  "pty.notify": {
+    "label": "콘솔 알림",
+    "description": "대화형 콘솔(bash `pty`)이 대기 중일 때 알림",
+    "options": {
+      "on": "켜짐",
+      "off": "꺼짐"
+    }
+  },
+  "session.worktreeScope": {
+    "label": "재개 worktree 범위",
+    "description": "재개 선택기의 현재 폴더에 다른 저장소 worktree의 세션을 포함할지 선택",
+    "options": {
+      "directory": {
+        "label": "이 디렉터리",
+        "description": "이 디렉터리에 저장된 세션만"
+      },
+      "repo": {
+        "label": "저장소 worktree",
+        "description": "형제 worktree의 세션도 포함"
+      }
+    }
+  },
+  "startup.modelScopeNotice": {
+    "label": "모델 범위 알림",
+    "description": "시작 시 --models나 enabledModels로 범위가 정해졌을 때 Ctrl+P가 순환하는 모델을 나열. Quiet Startup이 여전히 억제"
+  },
+  "toolInterceptor.enabled": {
+    "label": "도구 인터셉터",
+    "description": "승인 프롬프트 전에 인터셉터 패턴이나 judge 질문에 맞는 도구 호출을 차단"
+  },
+  "tools.approvalKeys": {
+    "label": "승인 키",
+    "description": "승인 프롬프트에 답하는 키. 'Strict'는 Enter를 무시하고 화살표 키를 에디터에 남겨 습관적인 Enter가 승인, 거부, 반쯤 쓴 초안 전송을 못 하게 함; 승인 클릭이나 승인 키(Ctrl+Enter)로, 거부는 Esc로",
+    "options": {
+      "default": {
+        "label": "기본",
+        "description": "Enter는 강조된 선택을 고름; 초안이 있으면 Enter는 초안을 보내고 대기 호출을 거부."
+      },
+      "strict": {
+        "label": "엄격",
+        "description": "클릭, 승인 키(Ctrl+Enter), Esc만 답함; Enter는 아무것도 안 하고 화살표는 에디터에 남음."
+      }
+    }
+  },
+  "tools.restrictedFolders": {
+    "label": "제한 폴더",
+    "description": "승인 모드나 기억된 승인 grant와 무관하게 모든 읽기, 쓰기, 편집, 검색, 명령에 명시적 승인이 필요한 폴더. 폴더와 그 아래 전부 제한되고 명령은 실행 디렉터리로 매칭. 경로 JSON 목록(예: [\"~/secrets\"])"
+  },
+  "tui.vimShowCommand": {
+    "label": "Vim 명령 표시",
+    "description": "Vim의 showcmd처럼 입력 중인 명령을 상태줄에 표시: 마지막 d 앞의 15d. 모드 표시기가 숨겨져 있어도 표시"
+  },
+  "tui.vimStartMode": {
+    "label": "Vim 시작 모드",
+    "description": "새 프롬프트가 시작하는 모드: 시작 시, 메시지 전송 뒤, 대화 텍스트 상자에서",
+    "options": {
+      "insert": {
+        "label": "삽입",
+        "description": "바로 입력; Escape로 Normal 모드"
+      },
+      "normal": {
+        "label": "Normal",
+        "description": "Vim 명령으로 시작; i, a, o 등으로 입력"
+      }
+    }
+  },
+  "tui.vimYankToClipboard": {
+    "label": "Vim yank 클립보드 복사",
+    "description": "모든 Vim yank도 시스템 클립보드에 복사(Vim의 clipboard=unnamed처럼). 꺼짐: \"+y와 \"*y만 복사"
+  },
+  "update.auto": {
+    "label": "자동 업데이트",
+    "description": "시작 시 백그라운드로 omp 업데이트 설치; 다음 실행에서 새 버전 실행"
   }
 }

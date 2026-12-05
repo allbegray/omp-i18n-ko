@@ -200,10 +200,12 @@
 
     "Send a prompt later: after a duration, at a time, or when the rate limit resets": "기간 후·지정 시각·레이트 리밋 리셋 시 프롬프트 전송(schedule)",
     "List scheduled prompts": "예약된 프롬프트(schedule) 목록",
+    "Cancel a scheduled prompt": "예약된 프롬프트(schedule) 취소",
 
     "Build (or reuse) an eval for an LLM flow, then hillclimb it unattended": "LLM 흐름의 eval 구축(또는 재사용) 후 무인 개선 반복",
     "Arm, restart, or cancel a one-shot model handoff": "일회성 모델 핸드오프 준비·재시작·취소",
     "Return to @default and re-arm the handoff to @smol": "@default로 돌아가 @smol 핸드오프 재준비",
+    "Return to the planning model and re-arm the handoff (default prewalk.from → prewalk.into)": "계획 모델로 돌아가 핸드오프 재준비 (기본값 prewalk.from → prewalk.into)",
     "Cancel this session's handoff without changing the active model": "활성 모델은 그대로 두고 이 세션의 핸드오프 취소",
 
     "Save and switch model presets (role models + thinking level)": "모델 프리셋(modelpreset) 저장·전환 (역할 모델 + 추론 수준)",
@@ -287,7 +289,8 @@
     "List installed registry skills": "설치된 레지스트리 스킬(skills) 목록",
     "Update registry skills within their ranges": "레지스트리 스킬(skills) 범위 내 업데이트",
     "Search, install, and update registry skills; review learned skills": "레지스트리 스킬(skills) 검색·설치·업데이트; 학습된 스킬 검토",
-    "Review learned (auto-learn) skills and their provenance": "학습된 자동 학습(auto-learn) 스킬과 출처 검토"
+    "Review learned (auto-learn) skills and their provenance": "학습된 자동 학습(auto-learn) 스킬과 출처 검토",
+    "Delete a learned skill": "학습된 스킬(skills) 삭제"
   },
 
   "labels": {

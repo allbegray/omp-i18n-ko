@@ -567,4 +567,56 @@ describe("buildPanelEntries", () => {
     expect(entries[1]!.options?.[0]).toEqual({ value: "unicode", label: "유니코드(unicode)", description: "표준 심볼 (기본)" });
     expect(entries[1]!.conditionName).toBe("neverCondition");
   });
+
+  test("synthesizes options for enumValues-only enums and opens a submenu", () => {
+    const settings = [
+      {
+        id: "input.confirmClear",
+        type: "enum",
+        enumValues: ["off", "double", "confirm"],
+        default: "off",
+        ui: { tab: "interaction", label: "Clear Confirmation", description: "How to confirm clearing the input" },
+      },
+    ];
+    const ko: SettingsKoData = {
+      settings: {
+        "input.confirmClear": {
+          options: { double: "두 번 확인", confirm: { label: "확인 대화상자", description: "지우기 전 확인" } },
+        },
+      },
+    };
+    const entries = buildPanelEntries(settings, ko);
+    expect(entries).toHaveLength(1);
+    expect(entries[0]!.options).toHaveLength(3);
+    expect(entries[0]!.options?.[0]).toEqual({ value: "off", label: "off" });
+    expect(entries[0]!.options?.[1]?.label).toContain("두 번 확인");
+    expect(entries[0]!.options?.[1]?.label).toContain("(double)");
+    expect(entries[0]!.options?.[2]).toEqual({
+      value: "confirm",
+      label: "확인 대화상자(confirm)",
+      description: "지우기 전 확인",
+    });
+    expect(entries[0]!.hasRuntimeOptions).toBe(false);
+
+    const { store } = stubStore({ "input.confirmClear": "off" });
+    const model = createPanelModel(entries, { data: ko, store, tabs: ["interaction"] });
+    const state = createPanelState(model);
+    handlePanelKey(state, parseKey("\r"));
+    expect(state.mode).toBe("submenu");
+    expect(state.submenu?.entryId).toBe("input.confirmClear");
+  });
+
+  test("does not synthesize options for runtime enums", () => {
+    const settings = [
+      {
+        id: "theme.dark",
+        type: "enum",
+        enumValues: ["a", "b"],
+        ui: { tab: "appearance", label: "Dark Theme", description: "Theme", options: "runtime" },
+      },
+    ];
+    const entries = buildPanelEntries(settings, {});
+    expect(entries[0]!.options).toBeUndefined();
+    expect(entries[0]!.hasRuntimeOptions).toBe(true);
+  });
 });

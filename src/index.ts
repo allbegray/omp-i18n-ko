@@ -16,7 +16,10 @@
  *   rendered by this extension itself (an `ExtensionRows` view via
  *   `ctx.ui.custom`) on the host settings registry with translated data —
  *   every omp module is imported dynamically and any failure quietly falls
- *   back to the built-in English `/settings`.
+ *   back to the built-in English `/settings`;
+ * - loads the panel module itself lazily (dynamic import), so a future host
+ *   module-path removal degrades only the panel, never the slash-menu
+ *   translation (probe-verified load isolation);
  *
  * Command names, model ids, MCP/SSH/LSP and other executable identifiers are
  * never touched. Translated text annotates command/feature keywords as
@@ -26,7 +29,6 @@
 import { readFile, readdir, realpath } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadSettingsModules, openSettingsPanel, settingsPanelStatus, type SettingsKoData } from "./ko/settings-panel";
 import { createTranslator, type TranslationTable, type Translator } from "./translate";
 
 // ---------------------------------------------------------------------------
@@ -81,6 +83,62 @@ interface ExtensionPiLike {
   pi?: { settings?: unknown } & Record<string, unknown>;
   getThinkingLevel?(): unknown;
   setThinkingLevel?(level: string): void;
+}
+
+/**
+ * Structural mirror of the panel module's exported data shape and the three
+ * functions this entry point uses. The panel module is loaded lazily (see
+ * `loadPanelModule` below), so index.ts must not statically import it: the
+ * 19.x loader resolves literal specifiers at load time, and a future host
+ * subpath removal inside the panel module would otherwise take the whole
+ * entry point (slash-menu translation included) down with it.
+ */
+interface SettingsKoDataLike {
+  chrome?: {
+    title?: Array<[string, string]>;
+    tabs?: Array<[string, string]>;
+    groups?: Array<[string, string]>;
+    pairs?: Array<[string, string]>;
+    hintPairs?: Array<[string, string]>;
+    patterns?: Array<[string, string]>;
+  };
+  settings?: Record<
+    string,
+    {
+      label?: string;
+      description?: string;
+      options?: Record<string, string | { label?: string; description?: string }>;
+    }
+  >;
+}
+
+interface PanelModuleLike {
+  loadSettingsModules(): Promise<{ ok: boolean; error: string }>;
+  settingsPanelStatus(): { ready: boolean; error: string };
+  openSettingsPanel(options: {
+    pi: unknown;
+    ctx: unknown;
+    data: SettingsKoDataLike;
+    notify?: (message: string, type?: "info" | "warning" | "error") => void;
+  }): Promise<boolean>;
+}
+
+/**
+ * Lazy panel-module loader. The promise (including a failed import) is
+ * cached for the session: a future host subpath removal must degrade the
+ * panel only, never the slash-menu translation, and retrying a broken
+ * import on every command turn would only repeat the same failure.
+ */
+let panelPromise: Promise<PanelModuleLike | null> | null = null;
+let panelReady = false;
+
+function loadPanelModule(): Promise<PanelModuleLike | null> {
+  if (!panelPromise) {
+    panelPromise = import("./ko/settings-panel")
+      .then(m => m as unknown as PanelModuleLike)
+      .catch(() => null);
+  }
+  return panelPromise;
 }
 
 // ---------------------------------------------------------------------------
@@ -150,7 +208,7 @@ async function reloadTranslator(): Promise<Translator | null> {
 // Settings translation data (src/ko-data/*.json)
 // ---------------------------------------------------------------------------
 
-let settingsData: SettingsKoData | null = null;
+let settingsData: SettingsKoDataLike | null = null;
 
 /**
  * Load every `ko-data/*.json` file next to translations.json: `chrome.json`
@@ -158,7 +216,7 @@ let settingsData: SettingsKoData | null = null;
  * translations. Missing or broken files are skipped — every setting then
  * falls back to its original English text. (Exported for the boot probe.)
  */
-export async function loadSettingsData(): Promise<SettingsKoData | null> {
+export async function loadSettingsData(): Promise<SettingsKoDataLike | null> {
   const selfPath = fileURLToPath(import.meta.url);
   const dirs = [dirname(fileURLToPath(new URL("./translations.json", import.meta.url)))];
   try {
@@ -173,13 +231,13 @@ export async function loadSettingsData(): Promise<SettingsKoData | null> {
       const dataDir = join(dir, "ko-data");
       const files = await readdir(dataDir);
       const settings: Record<string, unknown> = {};
-      const data: SettingsKoData = { settings: settings as SettingsKoData["settings"] };
+      const data: SettingsKoDataLike = { settings: settings as SettingsKoDataLike["settings"] };
       for (const file of files) {
         if (!file.endsWith(".json")) continue;
         try {
           const parsed = JSON.parse(await readFile(join(dataDir, file), "utf8")) as Record<string, unknown>;
           if (file === "chrome.json") {
-            data.chrome = parsed as SettingsKoData["chrome"];
+            data.chrome = parsed as SettingsKoDataLike["chrome"];
             continue;
           }
           for (const [key, value] of Object.entries(parsed)) {
@@ -327,11 +385,23 @@ export default function ompI18nKo(pi: ExtensionPiLike): void {
       // Never break session start.
     }
     try {
-      // Probe the settings modules once in interactive mode, so `/settings`
+      // Probe the panel modules once in interactive mode, so `/settings`
       // redirection and `/ko status` are accurate without a first-use delay.
-      if (enabled && ctx.mode === "tui") await loadSettingsModules();
+      // The panel module itself is lazy-loaded: a host subpath removal inside
+      // it degrades the panel only, never the slash-menu translation.
+      if (enabled && ctx.mode === "tui") {
+        const mod = await loadPanelModule();
+        if (mod) {
+          try {
+            await mod.loadSettingsModules();
+          } catch {
+            // Status below reports the failure; never break session start.
+          }
+          panelReady = mod.settingsPanelStatus().ready;
+        }
+      }
     } catch {
-      // Reported through settingsPanelStatus().
+      // Panel unavailable: slash-menu translation still applies.
     }
   });
 
@@ -341,7 +411,7 @@ export default function ompI18nKo(pi: ExtensionPiLike): void {
   pi.on("input", (event, ctx) => {
     try {
       if (!enabled || !settingsData) return;
-      if (ctx.mode !== "tui" || !settingsPanelStatus().ready) return;
+      if (ctx.mode !== "tui" || !panelReady) return;
       const text = (event as { text?: unknown } | undefined)?.text;
       if (typeof text !== "string" || text.trim() !== "/settings") return;
       return { text: "/ko settings" };
@@ -370,8 +440,7 @@ export default function ompI18nKo(pi: ExtensionPiLike): void {
         }
         if (arg === "status") {
           const size = translator?.size ?? 0;
-          const panel = settingsPanelStatus();
-          const panelText = panel.ready ? "준비" : "사용 불가";
+          const panelText = panelReady ? "준비" : "사용 불가";
           notifyOn(
             ctx,
             size > 0
@@ -394,12 +463,22 @@ export default function ompI18nKo(pi: ExtensionPiLike): void {
             notifyOn(ctx, "설정 번역 데이터(ko-data) 없음 → /settings(영문) 사용", "warning");
             return;
           }
-          await openSettingsPanel({
+          const mod = await loadPanelModule();
+          if (!mod) {
+            notifyOn(ctx, "한국어 설정 패널 사용 불가 → /settings(영문) 사용", "warning");
+            return;
+          }
+          await mod.openSettingsPanel({
             pi,
             ctx,
             data: settingsData,
             notify: (message, type) => notifyOn(ctx, message, type),
           });
+          try {
+            panelReady = mod.settingsPanelStatus().ready;
+          } catch {
+            // Best-effort refresh of the cached readiness flag.
+          }
           return;
         }
         if (arg && arg !== "toggle") {

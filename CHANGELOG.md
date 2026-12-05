@@ -2,6 +2,14 @@
 
 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/) 형식을 따르며 [유의적 버전](https://semver.org/lang/ko/)을 사용합니다.
 
+## [Unreleased]
+
+### 변경
+
+- omp 19.4.4 슬래시 메뉴 exact 번역 3건 추가: 예약 프롬프트 취소(schedule), 학습된 스킬 삭제(skills), prewalk restart 설명. 19.4.4 서브커맨드 전수 감사에서 이 3건만 누락이었다.
+- 설정 패널: `ui.options` 없이 `enumValues`만 있는 enum 설정 20개를 서브메뉴로 편집 가능하도록 옵션 합성. 기존에는 텍스트 편집으로 열렸다.
+- 설정 패널 모듈 lazy 로드 격리: 진입점이 패널 모듈을 동적 임포트로만 참조한다. 향후 호스트 모듈 경로가 제거돼도 슬래시 메뉴 번역은 유지되고 패널만 사용 불가로 떨어진다.
+
 ## [0.1.6] — 2026-12-05
 
 omp 19.4.4 대응 수정. 기준: **omp v19.4.4**.

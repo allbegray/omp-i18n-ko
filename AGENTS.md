@@ -16,7 +16,7 @@ lint·typecheck·빌드 단계 없음. TypeScript를 bun/omp가 직접 실행한
 
 ## 구조
 
-- `src/index.ts`: 확장 진입점(`package.json` → `omp.extensions`). `/ko`(toggle|on|off|status|reload|settings, 기본 ON)를 등록한다. `/settings` 입력은 한국어 패널로 리다이렉트한다(패널 준비 + TUI일 때만).
+- `src/index.ts`: 확장 진입점(`package.json` → `omp.extensions`). `/ko`(toggle|on|off|status|reload|settings, 기본 ON)를 등록한다. `/settings` 입력은 한국어 패널로 리다이렉트한다(패널 준비 + TUI일 때만). 패널 모듈은 동적 임포트로 lazy 로드한다(호스트 경로 제거 시 패널만 격리, 슬래시 번역 유지).
 - `src/translations.json` + `src/translate.ts`: 슬래시 메뉴 번역 테이블. 매칭: `exact` / `labels` / `state`·`statePatterns` / `suffixes`. 전부 전체 문자열 매칭, 부분 치환 없음.
 - 한국어 설정 패널: `src/ko/settings-panel.ts`의 자체 `ExtensionRows` 패널(호스트 설정 레지스트리 기반, `ctx.ui.custom`). 번역 데이터는 `src/ko-data/*.json`, 표시 폭 계산은 `src/ko/line-translate.ts`.
 

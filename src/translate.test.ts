@@ -161,6 +161,11 @@ describe("omp 19.4.3 additions", () => {
     expect(t.translateText("Forget every file and folder approval Ask and remember has recorded")).toBe(
       "기록된 파일·폴더 승인(Ask and remember) 전부 삭제",
     );
+    expect(t.translateText("Cancel a scheduled prompt")).toBe("예약된 프롬프트(schedule) 취소");
+    expect(t.translateText("Delete a learned skill")).toBe("학습된 스킬(skills) 삭제");
+    expect(
+      t.translateText("Return to the planning model and re-arm the handoff (default prewalk.from → prewalk.into)"),
+    ).toBe("계획 모델로 돌아가 핸드오프 재준비 (기본값 prewalk.from → prewalk.into)");
   });
 
   test("sampling argument texts", () => {

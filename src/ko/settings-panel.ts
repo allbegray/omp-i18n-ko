@@ -348,6 +348,34 @@ function toPanelOptions(raw: unknown): PanelOption[] | undefined {
 }
 
 /**
+ * Synthesize panel options for an enum setting that declares `enumValues`
+ * but no `ui.options` array (20 such settings on omp 19.4.4). Without this
+ * the entry falls to the text editor; with it, it opens the submenu editor
+ * like a host-declared option list. Korean labels come from ko-data when
+ * present; untranslated values keep their raw value as the label.
+ */
+function synthesizeEnumOptions(
+  enumValues: unknown,
+  map: Record<string, OptionTranslation> | undefined,
+): PanelOption[] | undefined {
+  if (!Array.isArray(enumValues) || enumValues.length === 0) return undefined;
+  const raw: Array<{ value: string; label: string; description?: string }> = [];
+  for (const value of enumValues) {
+    if (typeof value !== "string") continue;
+    const ko = map?.[value];
+    const koLabel = typeof ko === "string" ? ko : ko?.label;
+    raw.push({
+      value,
+      label: koLabel ? annotateValueLabel(value, koLabel) : value,
+      ...(ko && typeof ko === "object" && typeof ko.description === "string"
+        ? { description: ko.description }
+        : {}),
+    });
+  }
+  return raw.length > 0 ? toPanelOptions(raw) : undefined;
+}
+
+/**
  * Build panel entries from host setting objects (`orderedSettings()`),
  * applying Korean overrides from the ko-data table. `runtimeOptions`
  * replaces `options: "runtime"` lists the caller resolved (themes).
@@ -377,7 +405,12 @@ export function buildPanelEntries(
         description,
         descriptionEn,
         options:
-          runtime ?? (Array.isArray(ui.options) ? toPanelOptions(translateOptions(ui.options, translation?.options)) : undefined),
+          runtime ??
+          (Array.isArray(ui.options)
+            ? toPanelOptions(translateOptions(ui.options, translation?.options))
+            : ui.options !== "runtime" && setting.type === "enum"
+              ? synthesizeEnumOptions(setting.enumValues, translation?.options)
+              : undefined),
         hasRuntimeOptions: ui.options === "runtime" && runtime === undefined,
         enumValues: Array.isArray(setting.enumValues) ? [...setting.enumValues] : undefined,
         isCredential: setting.isCredential === true,

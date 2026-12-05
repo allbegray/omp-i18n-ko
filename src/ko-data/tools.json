@@ -293,7 +293,7 @@
   },
   "generate_image.enabled": {
     "label": "이미지 생성",
-    "description": "generate_image 도구 활성화(텍스트→이미지 생성·편집). tools.xdev가 켜져 있으면 xd:// 장치로 노출.",
+    "description": "generate_image 도구 활성화(텍스트→이미지 생성·편집). `tools.commands`가 켜져 있으면 도구 명령으로 마운트.",
     "options": {}
   },
   "computer.enabled": {
@@ -373,7 +373,7 @@
   },
   "tools.intentTracing": {
     "label": "의도 추적",
-    "description": "실행 전 각 도구 호출의 의도를 설명하도록 에이전트에 요청"
+    "description": "실행 전 각 도구 호출의 의도를 설명하도록 에이전트에 요청. 미설정: 대화형 TUI에서는 켜짐, print·RPC·ACP·SDK 세션에서는 꺼짐."
   },
   "tools.abortOnFabricatedResult": {
     "label": "조작된 도구 결과 시 중단",
@@ -437,7 +437,7 @@
   },
   "browser.freezeOnTurnEnd": {
     "label": "턴 종료 시 탭 동결",
-    "description": "턴이 끝나면 OMP 소유 헤드리스 브라우저 탭을 동결해 애니메이션 페이지가 유휴 중 CPU/GPU를 소모하지 않게 함. 다음 사용 시 자동 해제; open에 persist:true로 개별 제외."
+    "description": "턴이 끝나면 OMP 소유 헤드리스 Chromium 탭을 동결해 애니메이션 페이지가 유휴 중 CPU/GPU를 소모하지 않게 함. WebKit 탭은 동결하지 않음: 닫히거나 `browser.idleCloseSec`로 회수될 때까지 계속 애니메이션. 다음 사용 시 자동 해제; open에 persist:true로 개별 제외."
   },
   "browser.idleCloseSec": {
     "label": "브라우저 유휴 종료 타임아웃",
@@ -556,6 +556,18 @@
       "auto": {
         "label": "자동",
         "description": "idalib가 있는 설치를 찾으면 IDA Pro, 없으면 Ghidra; Binary Ninja는 절대 자동 선택 안 함"
+      },
+      "ghidra": {
+        "label": "Ghidra",
+        "description": "PyGhidra로 Ghidra 사용; 미설치 시 첫 분석에서 Ghidra 12.2, JDK 25, PyGhidra 설치."
+      },
+      "ida": {
+        "label": "IDA Pro",
+        "description": "idalib로 IDA Pro 사용; 설치가 없으면 분석 비활성."
+      },
+      "binja": {
+        "label": "Binary Ninja",
+        "description": "헤드리스 Python API로 Binary Ninja 사용(헤드리스 지원 라이선스 필요); Auto가 선택하지 않음; 설치가 없으면 분석 비활성."
       },
       "none": {
         "label": "없음",

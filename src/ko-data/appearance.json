@@ -204,6 +204,10 @@
       "off": {
         "label": "끔",
         "description": "표를 표로 유지"
+      },
+      "auto": {
+        "label": "자동",
+        "description": "judge 역할이 네이티브 TypeSafe jev 모델이면 스마트, 아니면 항상"
       }
     }
   },
@@ -221,11 +225,11 @@
   },
   "tui.titleSpinner": {
     "label": "터미널 제목 스피너",
-    "description": "터미널 제목 작업 스피너 글리프 세트: braille 스윕, 차오르는 달, 단일 점 순환, ASCII 안전 라인",
+    "description": "터미널 제목 작업 스피너 글리프 세트: 가운데 점, braille 스윕, 차오르는 달, 단일 점 순환, ASCII 안전 라인",
     "options": {
       "braille": {
         "label": "Braille",
-        "description": "클래식 ⠋⠙⠹ 스윕 (기본)"
+        "description": "클래식 ⠋⠙⠹ 스윕, 제목 옆 위쪽에 표시"
       },
       "pulse": {
         "label": "Pulse",
@@ -238,6 +242,10 @@
       "line": {
         "label": "Line",
         "description": "braille 미지원 폰트용 ASCII 라인 (- \\ | /)"
+      },
+      "centered": {
+        "label": "가운데",
+        "description": "세 점 ⠙⠸⢰⣠이 셀 전체를 돌며 제목 가운데에 표시 (기본)"
       }
     }
   },
@@ -409,7 +417,18 @@
   },
   "tui.maxFps": {
     "label": "초당 최대 프레임",
-    "description": "스트리밍 텍스트를 포함해 TUI가 다시 그리는 빈도의 상한. 키 입력 에코는 30fps 유지라 입력 창 반응성 유지"
+    "description": "스트리밍 텍스트를 포함해 TUI가 다시 그리는 빈도의 상한. 키 입력 에코는 30fps 유지라 입력 창 반응성 유지",
+    "options": {
+      "30": {
+        "description": "기본"
+      },
+      "4": {
+        "description": "여러 패널용 저부하"
+      },
+      "1": {
+        "description": "최소"
+      }
+    }
   },
   "tui.motion": {
     "label": "모션",

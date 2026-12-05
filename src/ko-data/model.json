@@ -73,7 +73,8 @@
   },
   "externalThinking": {
     "label": "외부 사고",
-    "description": "사용자에게 보이지 않는 개인 스크래치패드. 지원되는 GPT·Claude·Gemini 추론을 비활성화"
+    "description": "사용자에게 보이지 않는 개인 스크래치패드. 지원되는 GPT·Claude·Gemini 추론을 비활성화",
+    "warning": "주의: 제공자가 이 요청 형태를 남용으로 표시하며 계정 제재로 이어질 수 있음"
   },
   "model.loopGuard.enabled": {
     "label": "루프 가드",
@@ -343,13 +344,16 @@
   },
   "tier.anthropic": {
     "label": "Anthropic 서비스 티어",
-    "description": "Claude 요청의 처리 티어. priority는 지원되는 직접 Anthropic 모델에서 빠른 모드를 실현; Bedrock/Vertex Claude·OpenRouter에서는 무시.",
+    "description": "Claude 요청의 처리 티어. priority는 지원되는 직접 Anthropic 모델에서 빠른 모드(`speed: \"fast\"`)를 활성화; Bedrock/Vertex Claude·OpenRouter에서는 무시.",
     "options": {
       "none": {
         "label": "없음",
         "description": "표준 처리"
       },
-      "priority": "Priority"
+      "priority": {
+        "label": "Priority",
+        "description": "지원되는 직접 Anthropic 모델에서 빠른 모드(`speed: \"fast\"`) 활성화; Bedrock/Vertex Claude와 OpenRouter에서는 무시."
+      }
     }
   },
   "tier.google": {
@@ -555,7 +559,7 @@
   },
   "providers.anthropic.serverSideFallback": {
     "label": "Anthropic 서버측 폴백",
-    "description": "Claude Fable 5/Mythos 5 요청이 Anthropic 안전 분류기로 차단되면 서버측에서 Claude Opus 5로 재시도(Anthropic server-side-fallback 베타). 옵트인; 끄면 기존 동작 유지."
+    "description": "Claude Fable 5/Mythos 5 요청이 Anthropic 안전 분류기로 차단되면 서버측에서 Claude Opus 5로 재시도(Anthropic `server-side-fallback-2026-06-01` 베타). 옵트인; 끄면 기존 동작 유지."
   },
   "providers.autoThinkingMaxEffort": {
     "label": "auto 사고 상한",

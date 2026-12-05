@@ -46,6 +46,8 @@ export interface TranslatableItem {
   description?: string;
   nativeDetail?: string;
   state?: string;
+  /** Nested picker row used by the unified mention palette. */
+  pickerItem?: Record<string, unknown>;
   [key: string]: unknown;
 }
 
@@ -58,6 +60,8 @@ export interface Translator {
   translateText(text: string): string;
   /** Translate a bare state value ("off", "3 active tools"). */
   translateState(state: string): string;
+  /** Translate a mention picker row's `detail`, `facts`, and `badges` text. */
+  translatePickerItem<T extends Record<string, unknown>>(item: T): T;
 }
 
 const HINT_SEPARATOR = " - ";
@@ -121,6 +125,47 @@ export function createTranslator(table: TranslationTable): Translator {
     return matchPattern(state) ?? applySuffixes(state);
   }
 
+  function translatePickerItem<T extends Record<string, unknown>>(item: T): T {
+    if (!item || typeof item !== "object") return item;
+    try {
+      let next: Record<string, unknown> = item;
+      if (typeof item.detail === "string") {
+        const translated = translateText(item.detail);
+        if (translated !== item.detail) next = { ...next, detail: translated };
+      }
+      const facts = item.facts;
+      if (facts && typeof facts === "object" && !Array.isArray(facts)) {
+        let nextFacts: Record<string, unknown> | undefined;
+        for (const [key, value] of Object.entries(facts as Record<string, unknown>)) {
+          if (typeof value !== "string") continue;
+          const translated = translateState(value);
+          if (translated === value) continue;
+          nextFacts ??= { ...(facts as Record<string, unknown>) };
+          nextFacts[key] = translated;
+        }
+        if (nextFacts) next = { ...next, facts: nextFacts };
+      }
+      const badges = item.badges;
+      if (Array.isArray(badges)) {
+        let nextBadges: unknown[] | undefined;
+        for (let index = 0; index < badges.length; index++) {
+          const badge = badges[index];
+          if (!badge || typeof badge !== "object" || Array.isArray(badge)) continue;
+          const record = badge as Record<string, unknown>;
+          if (typeof record.text !== "string") continue;
+          const translated = translateState(record.text);
+          if (translated === record.text) continue;
+          nextBadges ??= [...badges];
+          nextBadges[index] = { ...record, text: translated };
+        }
+        if (nextBadges) next = { ...next, badges: nextBadges };
+      }
+      return next as T;
+    } catch {
+      return item;
+    }
+  }
+
   function translateCore(text: string): string {
     const hit = exact[text];
     if (hit !== undefined) return hit;
@@ -169,9 +214,13 @@ export function createTranslator(table: TranslationTable): Translator {
       if (typeof out.description === "string") out.description = translateText(out.description);
       if (typeof out.nativeDetail === "string") out.nativeDetail = translateText(out.nativeDetail);
       if (typeof out.state === "string") out.state = translateState(out.state);
+      if (out.pickerItem && typeof out.pickerItem === "object" && !Array.isArray(out.pickerItem)) {
+        out.pickerItem = translatePickerItem(out.pickerItem);
+      }
       return out as typeof item;
     },
     translateText,
     translateState,
+    translatePickerItem,
   };
 }

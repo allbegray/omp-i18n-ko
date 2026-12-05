@@ -1,7 +1,7 @@
 {
   "task.isolation.enabled": {
-    "label": "서브에이전트 격리",
-    "description": "서브에이전트를 체크아웃의 격리 복사본에서 실행하고 이후 변경을 통합"
+    "label": "격리 서브에이전트 허용",
+    "description": "`isolated: true`로 작업별 격리 허용; 없는 작업은 공유 체크아웃에서 실행"
   },
   "isolation.backend": {
     "label": "격리 백엔드",
@@ -9,7 +9,7 @@
     "options": {
       "auto": {
         "label": "자동",
-        "description": "PAL이 사용 가능한 최선 백엔드 선택"
+        "description": "ovnfs가 있으면 격리 서브에이전트와 `/wt`가 ovnfs 체크아웃 사용; 없으면(다른 워크트리는) PAL이 사용 가능한 최선 백엔드 선택"
       },
       "apfs": {
         "label": "APFS",
@@ -86,6 +86,10 @@
       "remove": {
         "label": "제거",
         "description": "깨끗한 워크트리는 제거; 미커밋 변경·새 커밋이 있으면 질문. gitignore된 파일(예: `.env`)도 삭제"
+      },
+      "force": {
+        "label": "강제 제거",
+        "description": "묻지 않고 모든 워크트리 제거, 미커밋 변경이 있어도. 미커밋 작업, gitignore 파일(예: `.env`), 분리 HEAD에만 있는 커밋은 손실; 브랜치의 새 커밋은 보존."
       }
     }
   },
@@ -174,8 +178,8 @@
     }
   },
   "task.enableLsp": {
-    "label": "서브에이전트 LSP",
-    "description": "task 도구로 스폰된 서브에이전트가 lsp 도구 사용 허용. 서브에이전트 비용 절약을 위해 기본 끔; LSP 인지 위임이 토큰을 쓸 만할 때 켜기."
+    "label": "서브에이전트 LSP 편집 검사",
+    "description": "서브에이전트 편집에 LSP 포매팅·진단 실행. 서브에이전트 비용 절약을 위해 기본 끔; lsp 도구는 어느 경우든 사용 가능."
   },
   "task.maxRecursionDepth": {
     "label": "최대 작업 재귀",
@@ -229,7 +233,7 @@
   },
   "task.maxEffort": {
     "label": "스폰별 최대 Effort",
-    "description": "task 도구의 스폰별 effort 힌트에 허용되는 최대 추론 effort. 낮추면 호출자가 이 상한 위로 에스컬레이션 불가; 기본은 모델의 전체 범위 보존.",
+    "description": "task 도구의 스폰별 effort 힌트와 호출별 모델에 허용되는 최대 추론 effort. 명시한 `:level`은 이 상한 이하의 지원 effort로 클램프되고, 생략한 `:level`은 에이전트 사고 수준을 이 값으로 제한해 상속. 콜드 복귀에도 상한 재적용. 미설정·`:inherit`·`:off`는 기존 의미 유지. 호출별 모델은 이 상한 이하 effort를 지원해야 함; 기본은 모델의 전체 범위 보존.",
     "options": {
       "minimal": {
         "label": "최소",

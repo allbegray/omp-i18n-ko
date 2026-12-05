@@ -2,6 +2,8 @@
 
 omp(oh-my-pi)용 한국어 UI 언어팩 확장(`omp-i18n-ko`). omp 공식 확장 API를 기본으로 사용한다(레지스트리 데이터 패치 예외 1건은 아래 참조). 최우선 불변식: CLI를 절대 깨뜨리지 않는다. 모든 실패 경로는 영어 원문으로 폴백한다.
 
+작업 시작 시 `LESSONS.md`를 읽는다. 반복된 실수와 재발 방지 검사를 기록한 파일이다.
+
 ## 설계 원칙: omp 우선
 
 - omp 버전업이 잦으므로 우리 설계가 아니라 omp 최신 버전의 구조와 기능에 맞춘다.
@@ -19,14 +21,13 @@ bun test -t "omp 19.4.3 additions"        # 이름 필터
 
 lint·typecheck·빌드 단계 없음. TypeScript를 bun/omp가 직접 실행한다. 새로 추가하지 않는다.
 
-동작 확인: 실제 omp 세션에서 `/ko status`. 화면 없이 확장 로드만 확인하려면 `omp --mode rpc --no-ui` 부팅 후 카탈로그에 `"name":"ko"` 포함 + `extension_error` 0을 확인한다. 설정 문구 패치는 내장 `/settings` 화면에서 확인한다(대화형 TUI).
+동작 확인: 실제 omp 세션에서 `/ko status`로 설정 문구 수가 0이 아닌지 확인한다. 화면 없이 확장 로드만 확인하려면 `omp --mode rpc --no-ui` 부팅 후 카탈로그에 `"name":"ko"` 포함 + `extension_error` 0을 확인한다. 설정 문구 패치는 내장 `/settings` 화면에서 확인한다(대화형 TUI).
 
 ## 구조
 
-- `src/index.ts`: 주 확장 진입점(호스트 리터럴 없음; `package.json` → `omp.extensions` 첫 항목). `/ko`(toggle|on|off|status|reload|factoryreset, 기본 ON)를 등록한다. 세션 시작 시 번역 로드 + 설정 패치 적용, `/ko off` 시 패치 복원. 공장 초기화 모듈은 핸들러에서 동적 임포트한다.
+- `src/index.ts`: 주 확장 진입점(호스트 리터럴 없음; `package.json` → `omp.extensions` 첫 항목). `/ko`(toggle|on|off|status|reload, 기본 ON)를 등록한다. 세션 시작 시 번역 로드 + 설정 패치 적용, `/ko off` 시 패치 복원.
 - `src/settings-entry.ts`: 격리된 제2 진입점. 정적 호스트 리터럴은 이 파일 하나뿐이다(`config/registry`의 `all`). 공유 상태에 레지스트리를 공급하고, 함수 내 동적 임포트로 `TAB_GROUPS`도 공급한다. 로드 실패해도 주 진입점은 유지된다(슬래시 번역 격리).
 - `src/ko/settings-patch.ts`: 레지스트리 `ui` 문자열의 디스크립터 패치/복원 엔진 + `Symbol.for` 공유 상태. 호스트 리터럴 없음.
-- `src/ko/factory-reset.ts`: 공장 초기화(전체 설정 unset + 데이터 파일 wipe). 호스트 접근은 함수 내 동적 임포트만 사용하고 모듈 최상위에는 호스트 리터럴이 없다.
 - `src/translations.json` + `src/translate.ts`: 슬래시 메뉴 번역 테이블. 매칭: `exact` / `labels` / `state`·`statePatterns` / `suffixes`. 전부 전체 문자열 매칭, 부분 치환 없음.
 - 설정 번역 데이터: `src/ko-data/*.json`(설정 518개). `chrome.json`의 `groups` 쌍(63개)은 섹션 이름 번역에 쓰이며 나머지 절은 미사용이다.
 
@@ -41,13 +42,14 @@ lint·typecheck·빌드 단계 없음. TypeScript를 bun/omp가 직접 실행한
 - `/ko off`는 영어 원문을 정확히 복원해야 한다.
 - RPC/ACP 카탈로그의 `acpDescription`은 의도적 미번역. 범위는 TUI뿐이다.
 - 새 코드 경로도 예외 격리한다: 데이터·설정 오류는 영어 폴백이지, 호스트로 throw하지 않는다.
+- 새 실수는 `LESSONS.md`에 사례·원인·방지로 추가한다. 자동 검사로 옮길 수 있으면 테스트를 먼저 만든다.
 
 ## 참조 소스
 
-- 공식 확장 API만 사용한다. 예외는 `src/settings-entry.ts`의 문서화된 `config/registry` 서브패스 import와 함수 내 동적 임포트 `config/settings-defs`(`TAB_GROUPS`)뿐이다: 이 `all()`을 받아 `src/ko/settings-patch.ts`가 레지스트리 `ui` 문자열을 메모리에서 디스크립터 패치하고 `/ko off` 시 복원한다(DECISIONS D21·D22). 이 외의 호스트 내부 변경과 dist 패치·포크는 금지한다.
+- 공식 확장 API만 사용한다. 예외는 `src/settings-entry.ts`의 문서화된 `config/registry` 서브패스 import와 함수 내 동적 임포트 `config/settings-defs`(`TAB_GROUPS`)뿐이다. 이 `all()`을 받아 `src/ko/settings-patch.ts`가 레지스트리 `ui` 문자열을 메모리에서 디스크립터 패치하고 `/ko off` 시 복원한다(DECISIONS D21·D22). 이 외의 호스트 내부 변경과 dist 패치·포크는 금지한다.
 - 기준 설치: omp 19.4.4(`~/.bun/bin/omp`). 전역 `node_modules`는 낡은 18.x이므로 호스트 소스 기준은 npm 타르볼 `npm pack @oh-my-pi/pi-coding-agent@19.4.4`의 `src/`(tmp 스크래치에 추출)다. API 형태는 여기서 확인한다.
 - `DECISIONS.md`가 결정 기록: 설계를 바꾸기 전에 읽고 새 결정은 항목으로 추가한다.
-- 문서(README·CHANGELOG·DECISIONS)는 한국어로 쓴다.
+- 문서(README·CHANGELOG·DECISIONS·LESSONS)는 한국어로 쓴다.
 
 ## 릴리스
 

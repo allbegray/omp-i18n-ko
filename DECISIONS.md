@@ -111,6 +111,7 @@ omp(oh-my-pi) 한국어 언어팩 프로젝트. 그릴링 완료 (2026-10-16). �
 - **D19. PR #1(fork omp19-compat)의 검증된 이점 3건 수확** (2026-12-05). PR 자체의 접근법은 채택하지 않는다. 호스트 설정 레지스트리 객체를 교체하는 방식은 AGENTS의 호스트 내부 몽키패치 금지 규칙에 어긋나고, 패널 크롬의 영어 잔존도 남는다. 아래 3건만 이식한다.
   - exact 3건: omp 19.4.4 슬래시 서브커맨드 설명 "Cancel a scheduled prompt"(schedule), "Delete a learned skill"(skills), "Return to the planning model and re-arm the handoff (default prewalk.from → prewalk.into)"(prewalk restart)가 우리 테이블에 없었다. 19.4.4 전수 감사에서 정확히 이 3건만 누락이었다. 번역 추가.
   - enum 옵션 합성: `ui.options` 배열이 없고 `enumValues`만 있는 enum 설정 20개(`input.confirmClear` 등)는 기존에 텍스트 편집으로 떨어졌다. 이제 `enumValues`에서 옵션을 합성해 기존 서브메뉴 편집기로 연다. 한국어 라벨은 ko-data 옵션을 쓰되 원값 병기 규칙을 따르고, 미번역 값은 원값을 유지한다. `options: "runtime"` 선언은 합성하지 않는다. D17의 "enumValues만 있는 설정도 텍스트 편집" 한계 문구는 이 항목으로 대체한다.
+  - 검증 보정 (2026-12-05): 실제 합성 대상은 ko 옵션이 있는 4개(`input.confirmExit`, `input.confirmClear`, `pty.notify`, `shellMinimizer.sourceOutlineLevel`)다. 나머지 16개는 ko 옵션이 없어 호스트 인라인 토글로 남는다.
   - 패널 모듈 lazy 로드 격리: `src/index.ts`가 패널 모듈을 정적 임포트하면, 패널 모듈 안의 호스트 서브패스 제거가 확장 진입점 전체 로드를 죽인다. 격리 프로브 실측(A: 정적 임포트 진입점은 로드 실패로 커맨드 소실, B: `session_start`에서 동적 임포트하면 진입점은 정상 로드되고 실패는 런타임에 격리됨, C: 진입점 2개 분리 시 정상 진입점은 유지됨)으로 B 방식을 채택한다. PR의 두 번째 진입점 분리(`package.json` 변경)를 쓰지 않고, `index.ts`에서 패널 모듈을 동적 임포트로만 참조한다. 패널 준비 상태는 모듈 상태가 아니라 진입점의 `panelReady` 플래그로 유지한다. `/ko status`는 이 플래그만 읽고 모듈 로드를 유발하지 않는다.
 
 - **D20. 설정 패널 플러그인 페이지 추가** (2026-12-05). D17의 "플러그인 페이지 없음" 한계를 대체한다.
@@ -130,6 +131,17 @@ omp(oh-my-pi) 한국어 언어팩 프로젝트. 그릴링 완료 (2026-10-16). �
   - 한계: 탭 이름·패널 제목·리드 문구·푸터 안내는 영어로 남는다. `SETTINGS_PAGES`(`ui/overlays/settings/pages.ts`)는 호스트 번들 내부 상대 임포트라 확장 스펙으로 도달할 수 없다(프로브 실측으로 확인한 실패 등급).
 
 - **D23. 값 셀 표기: 호스트 포맷 유지 확정** (2026-12-05, 사용자 결정). 자체 패널 시절의 값 영역 한국어 병기(켜짐(on)·꺼짐(off) 등)는 내장 패널 행 값 포맷이 호스트 하드코딩(true/false, enum 원값)이라 데이터 패치로 바꿀 수 없다. 기능 보존(D21 원칙: 미리보기·플러그인 페이지·전용 편집기 유지)을 값 표기 한국어화보다 우선하기로 확정한다. 서브메뉴 옵션 라벨·다중선택 행·기본값 라벨의 한국어는 그대로 유지된다. 값 병기를 되살리려면 자체 패널로 복귀해야 하는데 그 경우 D21 원칙과 충돌하므로, 재논의 없이 되돌리지 않는다.
+
+- **D24. omp 19.4.4 잔여 영역 전수 감사 결과 확정** (2026-12-05). 도달 가능한 누락 2건을 수정하고 나머지는 커버됨 또는 설계상 도달 불가로 확정한다.
+  - 수정: 설정 `ui.warning` 패치를 추가한다. 19.4.4 레지스트리에서 warning을 정의한 설정은 `externalThinking` 1건뿐이나 엔진은 일반 규칙으로 패치한다(라벨·설명과 같은 디스크립터 백업 및 복원, 카운트 +1). 자동완성/멘션 정적 문자열 7건(`GitHub pull request`, `GitHub issue`, `Current message`, `current branch`, `branch`, `tag`, `peer session`)을 `translations.json` exact에 추가한다.
+  - 커버됨 확인: ko-data 라벨·설명 518/518, 배열형 서브커맨드를 포함한 슬래시 exact, 동적 라벨·상태 문자열. 인라인 힌트는 사용법 토큰이라 번역 대상이 아니다.
+  - 도달 불가(설계상): `pages.ts`·`settings.tsx` 내부의 탭·제목·리드·푸터 크롬, `createSettingsHost`가 덧붙이는 환경 노트 영어 접미사, `todo.backend` 같은 호스트 내부 레지스트리에서 오는 런타임 옵션 라벨, 호스트 파싱 오류 메시지, D23의 boolean/enum 행 원값 표기. `composer.shape`의 내장 셰이프(box·band·claude·pi·borderless·rule·field·rail) 라벨·설명은 `ui/styles/composer/shapes.ts`에 있어 확장 도달 불가다. 리터럴 임포트 `@oh-my-pi/pi-coding-agent/ui/styles/composer/shapes`는 "Cannot find package '@oh-my-pi/pi-coding-agent'"로 실패하고, 모듈 자신의 `registerComposerShape()`도 `BUILTIN_SHAPE_IDS` 가드로 내장 id 교체를 거부한다("extensions cannot replace them").
+  - 검증 보정 (2026-12-05): 멘션 팔레트는 `trySyncMentionCompletion`·`getMentionSuggestions`와 `mention.pickerItems`를 렌더한다. 7건은 이 경로와 picker row의 `detail`·`facts`·`badges`까지 번역해야 화면에 적용된다. `src/index.ts` 래퍼를 확장했고 실제 TUI `@git:`에서 확인했다.
+
+- **D25. 공장 초기화 기능 제거** (2026-12-05, 사용자 지시). `/ko factoryreset`과 `src/ko/factory-reset.ts`를 제거한다. 설정 패널 데이터 패치, `/ko` 토글·상태·리로드, 슬래시 메뉴 번역은 유지한다.
+  - 범위: `src/index.ts`의 커맨드 분기·확인 대화·동적 임포트, `src/ko/factory-reset.ts` 모듈, `src/ko/settings-patch.test.ts`의 factory wipe 테스트, README·CHANGELOG·AGENTS·LESSONS의 현재 기능 설명.
+  - 이유: 사용자 지시. 다시 필요하면 D18의 삭제 범위를 참고해 별도 결정으로 재도입한다.
+  - D18·D21의 공장 초기화 부분은 이 결정으로 대체한다.
 
 ## 그릴링 종료 (2026-10-16)
 

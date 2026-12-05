@@ -2,7 +2,7 @@
 
 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/) 형식을 따르며 [유의적 버전](https://semver.org/lang/ko/)을 사용합니다.
 
-## [Unreleased]
+## [0.3.0] — 2026-12-05
 
 ### 변경
 
@@ -12,7 +12,20 @@
 
 - 설정 패널 섹션 이름 한국어 병기 (DECISIONS D22): `ui.group`과 정렬 테이블 `TAB_GROUPS`를 함께 교체해 섹션 헤딩을 `테마 (Theme)` 같은 한국어 병기형으로 표시합니다(63개, 영어 괄호 병기로 섹션 정체성 보존). 탭 이름·제목·푸터는 영어로 남습니다.
 
-- `/ko factoryreset` 커맨드 추가: 확인 대화 2회 후 전체 설정 unset과 데이터 파일 삭제를 실행합니다(DECISIONS D18 이식). 설치된 플러그인과 직접 만든 확장·명령·테마 파일은 보존됩니다.
+- 설정 패널 경고 문구 한국어 패치 (DECISIONS D24): `ui.warning`도 라벨·설명과 같은 디스크립터 교체로 패치하고 `/ko off` 시 복원합니다. 19.4.4 기준 대상은 `externalThinking` 1건입니다.
+
+- 자동완성/멘션 정적 문자열 exact 7건 추가 (DECISIONS D24): `GitHub pull request`, `GitHub issue`, `Current message`, `current branch`, `branch`, `tag`, `peer session`.
+
+### 수정
+
+- README의 일회성 로드 안내를 바로잡음: `-e`와 수동 심링크는 슬래시 메뉴 번역만 적용됩니다. 설정 패널까지 적용하려면 두 진입점을 함께 로드해야 합니다.
+- 멘션 팔레트 번역 수정: `trySyncMentionCompletion`·`getMentionSuggestions`·`trySyncModelMentionCompletion`·`getForceFileSuggestions`와 picker row의 `detail`·`facts`·`badges`까지 번역합니다(`@`, `^`, `#<N>`).
+- 19.4.4 옵션·설명 보정: `providers.fetch`, `tts`/`speech` 음성과 속도, `snapcompact.shape`, `disassembler.backend`, `worktree.onExit`, `tools.approvalMode`, `tui.autoGraph`, `tui.titleSpinner`, `tui.maxFps`, `task.isolation.enabled`, `task.enableLsp`, `task.maxEffort`, `mnemopi.llmMode`, `providers.cacheRetention`, `compaction.thresholdPercent`, `secrets.enabled`, `tools.intentTracing`, `browser.freezeOnTurnEnd`, `autoResume`, `generate_image.enabled`를 19.4.4에 맞춤.
+- 외부 사고 경고 문구를 명사형으로 정리.
+
+### 제거
+
+- 공장 초기화 기능 제거 (DECISIONS D25): `/ko factoryreset`과 `src/ko/factory-reset.ts`를 삭제했습니다. `/ko`는 toggle·on·off·status·reload만 제공합니다.
 
 ## [0.2.0] — 2026-12-05
 

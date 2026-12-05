@@ -1,6 +1,6 @@
 /**
  * Settings registry patch engine — Koreanizes the built-in omp settings
- * panel by replacing label/description/option strings and section (group)
+ * panel by replacing label/description/warning/option strings and section (group)
  * names on the registry's `ui` objects in memory (DECISIONS D21, D22).
  *
  * The built-in panel keeps every host feature (previews, plugins page,
@@ -27,6 +27,7 @@ export type OptionTranslation = string | { label?: string; description?: string 
 export interface KoSetting {
   label?: string;
   description?: string;
+  warning?: string;
   options?: Record<string, OptionTranslation>;
 }
 
@@ -177,7 +178,7 @@ function koDescriptionOf(entry: OptionTranslation | undefined): string | undefin
  *
  * Idempotent: re-applying first restores the previous patch, so backups
  * always hold the host originals. Returns the number of individual
- * replacements (each label/description, each option label/description, and
+ * replacements (each label/description/warning, each option label/description, and
  * each synthesized enum option, plus one per synthesized description, plus
  * each section-name replacement on both sides: every patched `ui.group`
  * descriptor and every patched `TAB_GROUPS` element).
@@ -234,6 +235,15 @@ export function applySettingsPatch(data: SettingsKoData | null | undefined): num
       }
       if (typeof ko.description === "string" && ko.description.length > 0) {
         define(uiRecord, "description", ko.description);
+        count += 1;
+      }
+      if (
+        typeof uiRecord.warning === "string" &&
+        uiRecord.warning.length > 0 &&
+        typeof ko.warning === "string" &&
+        ko.warning.length > 0
+      ) {
+        define(uiRecord, "warning", ko.warning);
         count += 1;
       }
 

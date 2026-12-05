@@ -290,7 +290,15 @@
     "Update registry skills within their ranges": "레지스트리 스킬(skills) 범위 내 업데이트",
     "Search, install, and update registry skills; review learned skills": "레지스트리 스킬(skills) 검색·설치·업데이트; 학습된 스킬 검토",
     "Review learned (auto-learn) skills and their provenance": "학습된 자동 학습(auto-learn) 스킬과 출처 검토",
-    "Delete a learned skill": "학습된 스킬(skills) 삭제"
+    "Delete a learned skill": "학습된 스킬(skills) 삭제",
+
+    "GitHub pull request": "GitHub 풀 리퀘스트",
+    "GitHub issue": "GitHub 이슈",
+    "Current message": "현재 메시지",
+    "current branch": "현재 브랜치",
+    "branch": "브랜치",
+    "tag": "태그",
+    "peer session": "피어 세션"
   },
 
   "labels": {
@@ -338,6 +346,15 @@
     "visible": "표시",
     "paused": "일시정지",
     "active": "진행 중",
+    "commit": "커밋",
+    "tag": "태그",
+    "dirty": "수정됨",
+    "recent": "최근",
+    "dir": "폴더",
+    "open": "열림",
+    "closed": "닫힘",
+    "merged": "병합됨",
+    "draft": "초안",
     "completed": "완료",
     "failed": "실패",
     "pending": "대기",

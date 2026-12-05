@@ -48,7 +48,10 @@
         "label": "CPU",
         "description": "CPU 전용 추론"
       },
-      "mlx": "MLX",
+      "mlx": {
+        "label": "MLX",
+        "description": "Apple 실리콘 GPU, mlx-lm 사용(Python 서브프로세스; macOS arm64)"
+      },
       "metal": {
         "label": "Metal",
         "description": "MLX 별칭"
@@ -202,8 +205,8 @@
         "description": "가장 저렴한 캐시 쓰기; 유휴 시 짧은 항목 유지를 위해 캐시 워밍과 병용"
       },
       "long": {
-        "label": "길게 (1시간)",
-        "description": "지원 제공자는 TTL 1시간; 쓰기 비용이 높고 활성 실행 중에만 워밍"
+        "label": "길게 (1시간+)",
+        "description": "지원 제공자: Anthropic/Bedrock 1시간, OpenAI GPT-5.6+ Responses 12시간; 쓰기 비용이 높고 활성 실행 중에만 워밍"
       },
       "none": {
         "label": "끔",
@@ -287,29 +290,29 @@
   },
   "live.voice": {
     "label": "라이브 음성",
-    "description": "Codex 기반 실시간 음성 세션의 음성"
+    "description": "실시간 음성 세션의 음성; 사용자 지정 live 엔드포인트는 다른 이름을 쓸 수 있음(설정에서 지정)"
   },
   "tts.localVoice": {
     "label": "로컬 TTS 음성",
-    "description": "로컬 TTS 백엔드의 Kokoro 음성(미국/영국, 여/남)",
+    "description": "로컬 TTS 백엔드의 Phonon 음성(미국/영국, 여/남)",
     "options": {
-      "af_heart": "Heart (미국 여성)",
-      "af_bella": "Bella (미국 여성)",
-      "af_nicole": "Nicole (미국 여성)",
-      "af_aoede": "Aoede (미국 여성)",
-      "af_kore": "Kore (미국 여성)",
-      "af_sarah": "Sarah (미국 여성)",
-      "am_michael": "Michael (미국 남성)",
-      "am_fenrir": "Fenrir (미국 남성)",
-      "am_puck": "Puck (미국 남성)",
-      "bf_emma": "Emma (영국 여성)",
-      "bm_george": "George (영국 남성)",
-      "bm_fable": "Fable (영국 남성)"
+      "harper": "Harper (미국 여성)",
+      "hadley": "Hadley (미국 여성)",
+      "delia": "Delia (미국 여성)",
+      "everly": "Everly (미국 여성)",
+      "easton": "Easton (미국 남성)",
+      "preston": "Preston (미국 남성)",
+      "miles": "Miles (미국 남성)",
+      "trevor": "Trevor (미국 남성)",
+      "maeve": "Maeve (영국 여성)",
+      "bryony": "Bryony (영국 여성)",
+      "edwin": "Edwin (영국 남성)",
+      "hugh": "Hugh (영국 남성)"
     }
   },
   "tts.localSpeed": {
     "label": "로컬 TTS 속도",
-    "description": "로컬 TTS 백엔드(tts 도구, omp say) 말하기 속도. 1=보통; 0.5–2.5로 제한",
+    "description": "로컬 TTS 백엔드(tts 도구, omp say) 말하기 속도. 1=보통; 0.8–1.3으로 제한",
     "options": {
       "1": "1× (보통)"
     }
@@ -333,25 +336,25 @@
   },
   "speech.voice": {
     "label": "음성 낭독 목소리",
-    "description": "어시스턴트 출력을 소리 내어 읽을 때 쓰는 Kokoro 음성",
+    "description": "어시스턴트 출력을 소리 내어 읽을 때 쓰는 Phonon 음성",
     "options": {
-      "af_heart": "Heart (미국 여성)",
-      "af_bella": "Bella (미국 여성)",
-      "af_nicole": "Nicole (미국 여성)",
-      "af_aoede": "Aoede (미국 여성)",
-      "af_kore": "Kore (미국 여성)",
-      "af_sarah": "Sarah (미국 여성)",
-      "am_michael": "Michael (미국 남성)",
-      "am_fenrir": "Fenrir (미국 남성)",
-      "am_puck": "Puck (미국 남성)",
-      "bf_emma": "Emma (영국 여성)",
-      "bm_george": "George (영국 남성)",
-      "bm_fable": "Fable (영국 남성)"
+      "harper": "Harper (미국 여성)",
+      "hadley": "Hadley (미국 여성)",
+      "delia": "Delia (미국 여성)",
+      "everly": "Everly (미국 여성)",
+      "easton": "Easton (미국 남성)",
+      "preston": "Preston (미국 남성)",
+      "miles": "Miles (미국 남성)",
+      "trevor": "Trevor (미국 남성)",
+      "maeve": "Maeve (영국 여성)",
+      "bryony": "Bryony (영국 여성)",
+      "edwin": "Edwin (영국 남성)",
+      "hugh": "Hugh (영국 남성)"
     }
   },
   "speech.speed": {
     "label": "음성 낭독 속도",
-    "description": "어시스턴트 출력을 소리 내어 읽을 때 말하기 속도. 1=보통; 0.5–2.5로 제한",
+    "description": "어시스턴트 출력을 소리 내어 읽을 때 말하기 속도. 1=보통; 0.8–1.3으로 제한",
     "options": {
       "1": "1× (보통)"
     }
@@ -362,26 +365,20 @@
     "options": {
       "auto": {
         "label": "자동",
-        "description": "우선순위: native > trafilatura > lynx > parallel > firecrawl > jina"
+        "description": "우선순위: local > parallel > firecrawl > jina"
       },
-      "native": {
-        "label": "네이티브",
-        "description": "프로세스 내장 HTML→Markdown 변환기(항상 사용 가능)"
+      "local": {
+        "label": "로컬",
+        "description": "프로세스 내장 리더 엔진(항상 사용 가능)"
+      },
+      "parallel": {
+        "description": "PARALLEL_API_KEY 필요"
       },
       "firecrawl": {
         "description": "FIRECRAWL_API_KEY 필요"
       },
       "jina": {
         "description": "r.jina.ai 리더 사용(JINA_API_KEY 선택)"
-      },
-      "lynx": {
-        "description": "lynx 시스템 패키지 필요"
-      },
-      "parallel": {
-        "description": "PARALLEL_API_KEY 필요"
-      },
-      "trafilatura": {
-        "description": "uv/pip로 자동 설치"
       }
     }
   },
@@ -445,7 +442,7 @@
   },
   "secrets.enabled": {
     "label": "비밀 가리기",
-    "description": "AI 제공자에 보내기 전 설정된 비밀을 난독화하고 자격 증명 형태 토큰을 가림"
+    "description": "auto: 붙여넣기와 @s: 비밀을 난독화; on: 환경 변수·secrets.yml·내장 자격 증명 패턴도 검사; off: 비활성"
   },
   "auth.unpausedProviders": {
     "label": "일시정지 해제된 제공자",

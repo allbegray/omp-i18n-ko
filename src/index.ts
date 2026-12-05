@@ -8,7 +8,7 @@
  * What it does:
  * - wraps the editor autocomplete provider (official `addAutocompleteProvider`
  *   factory contract) and translates each item's `description`,
- *   `nativeDetail`, and `state` fields;
+ *   `nativeDetail`, `state`, and nested picker rows;
  * - sets the working message to "생각 중…";
  * - patches the settings registry's label/description/option strings in
  *   memory (`./ko/settings-patch`, fed by the isolated second entry
@@ -17,9 +17,7 @@
  *   intact. Tab names, the panel title, and footer chrome stay English
  *   (D21/D22 limitation); section names use the mixed Korean (English)
  *   display form via `ui.group` + `TAB_GROUPS` patching;
- * - registers `/ko` (toggle / on / off / status / reload / factoryreset;
- *   default ON). Factory reset unsets every setting and wipes data files
- *   behind two confirm dialogs (`./ko/factory-reset`, dynamically imported).
+ * - registers `/ko` (toggle / on / off / status / reload; default ON).
  *
  * This entry point contains NO static host literal imports: a future host
  * subpath removal must degrade only the settings patch (the isolated
@@ -40,8 +38,6 @@ import {
   settingsPatchStatus,
   type SettingsKoData,
 } from "./ko/settings-patch";
-import type { FactoryResetResult } from "./ko/factory-reset";
-
 // ---------------------------------------------------------------------------
 // Minimal structural types.
 //
@@ -49,8 +45,8 @@ import type { FactoryResetResult } from "./ko/factory-reset";
 // real ExtensionAPI at runtime, and keeping this entry free of host literals
 // means it loads from any extensions directory. Types below only describe
 // the slice of the official API this pack touches (verified against omp
-// v19.4.4). `./ko/settings-patch` and `./ko/factory-reset` are likewise
-// host-literal-free at the top level.
+// v19.4.4). `./ko/settings-patch` is likewise host-literal-free at the top
+// level.
 // ---------------------------------------------------------------------------
 
 interface AutocompleteItemLike {
@@ -63,11 +59,22 @@ interface AutocompleteItemLike {
 interface AutocompleteResultLike {
   items: AutocompleteItemLike[];
   prefix: string;
+  [key: string]: unknown;
+}
+
+interface MentionCompletionLike {
+  kind: string;
+  suggestions?: AutocompleteResultLike;
+  [key: string]: unknown;
 }
 
 interface AutocompleteProviderLike {
-  getSuggestions?: (...args: unknown[]) => Promise<AutocompleteResultLike | null>;
+  getSuggestions?: (...args: unknown[]) => Promise<AutocompleteResultLike | null> | AutocompleteResultLike | null;
   trySyncSlashCompletion?: (...args: unknown[]) => AutocompleteResultLike | null;
+  trySyncMentionCompletion?: (...args: unknown[]) => AutocompleteResultLike | null;
+  getMentionSuggestions?: (...args: unknown[]) => Promise<AutocompleteResultLike | null> | AutocompleteResultLike | null;
+  trySyncModelMentionCompletion?: (...args: unknown[]) => MentionCompletionLike;
+  getForceFileSuggestions?: (...args: unknown[]) => Promise<AutocompleteResultLike | null> | AutocompleteResultLike | null;
   [key: string]: unknown;
 }
 
@@ -77,17 +84,10 @@ interface UIContextLike {
   addAutocompleteProvider?(factory: (current: AutocompleteProviderLike) => AutocompleteProviderLike): void;
   setWorkingMessage?(message?: string): void;
   notify?(message: string, type?: NotifyType): void;
-  confirm?(title: string, message: string, options?: unknown): Promise<boolean>;
-  custom?: unknown;
 }
 
 interface HandlerContextLike {
   ui?: UIContextLike;
-  mode?: string;
-  cwd?: string;
-  shutdown?(): unknown;
-  models?: { list?(): unknown; current?(): unknown };
-  model?: unknown;
 }
 
 interface ExtensionPiLike {
@@ -96,10 +96,6 @@ interface ExtensionPiLike {
     name: string,
     options: { description?: string; handler: (args: string, ctx: HandlerContextLike) => unknown },
   ): void;
-  /** Merged package namespace of the host (`pi.pi`), kept for structural parity. */
-  pi?: { settings?: unknown } & Record<string, unknown>;
-  getThinkingLevel?(): unknown;
-  setThinkingLevel?(level: string): void;
 }
 
 // ---------------------------------------------------------------------------
@@ -107,7 +103,7 @@ interface ExtensionPiLike {
 // ---------------------------------------------------------------------------
 
 const WORKING_MESSAGE = "생각 중…";
-const USAGE = "사용법: /ko [toggle|on|off|status|reload|factoryreset] (기본: toggle)";
+const USAGE = "사용법: /ko [toggle|on|off|status|reload] (기본: toggle)";
 
 let translator: Translator | null = null;
 let enabled = true; // D3: language pack defaults to ON.
@@ -172,13 +168,65 @@ async function reloadTranslator(): Promise<Translator | null> {
 let settingsData: SettingsKoData | null = null;
 
 /**
- * Load every `ko-data/*.json` file next to translations.json: per-tab files
- * hold per-setting translations, and `chrome.json` contributes only its
- * `groups` pairs (English -> Korean section names; its other sections stay
- * unused). Missing or broken files are skipped — every setting then falls
- * back to its original English text.
+ * Read one `ko-data` directory. Missing or invalid entries are skipped in
+ * lenient mode. `strict` returns null after any JSON read/parse failure, so
+ * `/ko reload` can keep the previous translation data.
  */
-async function loadSettingsData(): Promise<SettingsKoData | null> {
+export async function readSettingsDataDir(
+  dataDir: string,
+  strict = false,
+): Promise<SettingsKoData | null> {
+  let failed = false;
+  try {
+    const files = await readdir(dataDir);
+    const settings: Record<string, unknown> = {};
+    const groups: Record<string, string> = {};
+    for (const file of files) {
+      if (!file.endsWith(".json")) continue;
+      if (file === "chrome.json") {
+        try {
+          const parsed = JSON.parse(await readFile(join(dataDir, file), "utf8")) as Record<string, unknown>;
+          const pairs = parsed.groups;
+          if (Array.isArray(pairs)) {
+            for (const pair of pairs) {
+              if (!Array.isArray(pair)) continue;
+              const [english, korean] = pair;
+              if (typeof english === "string" && english.length > 0 && typeof korean === "string" && korean.length > 0) {
+                groups[english] = korean;
+              }
+            }
+          }
+        } catch {
+          failed = true;
+        }
+        continue;
+      }
+      try {
+        const parsed = JSON.parse(await readFile(join(dataDir, file), "utf8")) as Record<string, unknown>;
+        for (const [key, value] of Object.entries(parsed)) {
+          if (key.startsWith("_") || !value || typeof value !== "object") continue;
+          settings[key] = value;
+        }
+      } catch {
+        failed = true;
+      }
+    }
+    if (strict && failed) return null;
+    if (Object.keys(settings).length === 0) return null;
+    const data: SettingsKoData = { settings: settings as SettingsKoData["settings"] };
+    if (Object.keys(groups).length > 0) data.groups = groups;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Load the first usable `ko-data` directory next to the extension entry.
+ * `strict` is used by `/ko reload` so a broken file never replaces a working
+ * patch with partial data.
+ */
+async function loadSettingsData(strict = false): Promise<SettingsKoData | null> {
   const selfPath = fileURLToPath(import.meta.url);
   const dirs = [dirname(fileURLToPath(new URL("./translations.json", import.meta.url)))];
   try {
@@ -190,45 +238,8 @@ async function loadSettingsData(): Promise<SettingsKoData | null> {
 
   for (const dir of dirs) {
     try {
-      const dataDir = join(dir, "ko-data");
-      const files = await readdir(dataDir);
-      const settings: Record<string, unknown> = {};
-      const groups: Record<string, string> = {};
-      for (const file of files) {
-        if (!file.endsWith(".json")) continue;
-        if (file === "chrome.json") {
-          try {
-            const parsed = JSON.parse(await readFile(join(dataDir, file), "utf8")) as Record<string, unknown>;
-            const pairs = parsed.groups;
-            if (Array.isArray(pairs)) {
-              for (const pair of pairs) {
-                if (!Array.isArray(pair)) continue;
-                const [english, korean] = pair;
-                if (typeof english === "string" && english.length > 0 && typeof korean === "string" && korean.length > 0) {
-                  groups[english] = korean;
-                }
-              }
-            }
-          } catch {
-            // A broken chrome table only loses section-name translation.
-          }
-          continue;
-        }
-        try {
-          const parsed = JSON.parse(await readFile(join(dataDir, file), "utf8")) as Record<string, unknown>;
-          for (const [key, value] of Object.entries(parsed)) {
-            if (key.startsWith("_") || !value || typeof value !== "object") continue;
-            settings[key] = value;
-          }
-        } catch {
-          // A broken file never blocks the others.
-        }
-      }
-      if (Object.keys(settings).length > 0) {
-        const data: SettingsKoData = { settings: settings as SettingsKoData["settings"] };
-        if (Object.keys(groups).length > 0) data.groups = groups;
-        return data;
-      }
+      const data = await readSettingsDataDir(join(dir, "ko-data"), strict);
+      if (data) return data;
     } catch {
       // Try the next candidate directory.
     }
@@ -285,6 +296,7 @@ async function refreshSettingsPatch(): Promise<void> {
 // Autocomplete provider wrapping
 // ---------------------------------------------------------------------------
 
+/** Translate every item in a suggestions result or unified-mention snapshot. */
 function translateResult(result: AutocompleteResultLike | null, t: Translator): AutocompleteResultLike | null {
   if (!result || !Array.isArray(result.items)) return result;
   try {
@@ -303,10 +315,84 @@ function translateResult(result: AutocompleteResultLike | null, t: Translator): 
   }
 }
 
+/** Translate both the item list and the rendered picker rows of a unified-mention snapshot. */
+function translateMentionSnapshot(
+  snapshot: AutocompleteResultLike | null,
+  t: Translator,
+): AutocompleteResultLike | null {
+  const translated = translateResult(snapshot, t);
+  if (!translated) return translated;
+  try {
+    const mention = translated.mention;
+    if (!mention || typeof mention !== "object" || Array.isArray(mention)) return translated;
+    const palette = mention as Record<string, unknown>;
+    const pickerItems = palette.pickerItems;
+    if (!Array.isArray(pickerItems)) return translated;
+    return {
+      ...translated,
+      mention: {
+        ...palette,
+        pickerItems: pickerItems.map(item => {
+          if (!item || typeof item !== "object" || Array.isArray(item)) return item;
+          try {
+            return t.translatePickerItem(item as Record<string, unknown>);
+          } catch {
+            return item;
+          }
+        }),
+      },
+    };
+  } catch {
+    return translated;
+  }
+}
+
+/** Translate the nested suggestions of `trySyncModelMentionCompletion`. */
+function translateMentionCompletion(
+  completion: MentionCompletionLike | null,
+  t: Translator,
+): MentionCompletionLike | null {
+  if (!completion || completion.kind !== "matched" || !completion.suggestions) return completion;
+  try {
+    const suggestions = translateResult(completion.suggestions, t);
+    return suggestions ? { ...completion, suggestions } : completion;
+  } catch {
+    return completion;
+  }
+}
+
+/** Preserve a synchronous result, translate an asynchronous one. */
+function translateAsync(
+  out: Promise<AutocompleteResultLike | null> | AutocompleteResultLike | null,
+  translate: (result: AutocompleteResultLike | null) => AutocompleteResultLike | null,
+): Promise<AutocompleteResultLike | null> | AutocompleteResultLike | null {
+  if (out && typeof (out as Promise<AutocompleteResultLike | null>).then === "function") {
+    return (out as Promise<AutocompleteResultLike | null>).then(translate);
+  }
+  return translate(out as AutocompleteResultLike | null);
+}
+
+/** Wrap a streaming callback so every interim frame carries translated items. */
+function wrapPartial<T>(partial: unknown, translate: (value: T) => T): unknown {
+  if (typeof partial !== "function") return partial;
+  return (value: T) => {
+    try {
+      (partial as (value: T) => void)(translate(value));
+    } catch {
+      try {
+        (partial as (value: T) => void)(value);
+      } catch {
+        // Caller's own error.
+      }
+    }
+  };
+}
+
 /**
  * Wrap the provider with a Proxy so every other method (applyCompletion,
- * getInlineHint, future additions) keeps working untouched — the pack can
- * only translate items that pass through the suggestion feed.
+ * getInlineHint, future additions) keeps working untouched. The host has
+ * several item-bearing completion paths; all of them must pass through the
+ * translator, not only the asynchronous getSuggestions feed.
  */
 function makeProvider(current: AutocompleteProviderLike): AutocompleteProviderLike {
   return new Proxy(current, {
@@ -314,30 +400,16 @@ function makeProvider(current: AutocompleteProviderLike): AutocompleteProviderLi
       const orig = Reflect.get(target, prop, target) as unknown;
       if (typeof orig !== "function") return orig;
 
-      if (prop === "getSuggestions") {
+      if (prop === "getSuggestions" || prop === "getForceFileSuggestions") {
         return (...args: unknown[]) => {
           const t = activeTranslator();
-          if (t) {
-            // Translate interim results too, if the caller listens for them.
-            const maybePartial = args[4];
-            if (typeof maybePartial === "function") {
-              const userPartial = maybePartial as (result: AutocompleteResultLike) => void;
-              args[4] = (result: AutocompleteResultLike) => {
-                try {
-                  userPartial(translateResult(result, t) ?? result);
-                } catch {
-                  try {
-                    userPartial(result);
-                  } catch {
-                    /* caller's own error */
-                  }
-                }
-              };
-            }
+          if (t && prop === "getSuggestions") {
+            args[4] = wrapPartial<AutocompleteResultLike>(args[4], result => translateResult(result, t) ?? result);
           }
-          const out = (orig as (...a: unknown[]) => Promise<AutocompleteResultLike | null>).apply(target, args);
-          if (!t) return out;
-          return out.then(result => translateResult(result, t));
+          const out = (
+            orig as (...a: unknown[]) => Promise<AutocompleteResultLike | null> | AutocompleteResultLike | null
+          ).apply(target, args);
+          return t ? translateAsync(out, result => translateResult(result, t)) : out;
         };
       }
 
@@ -346,6 +418,38 @@ function makeProvider(current: AutocompleteProviderLike): AutocompleteProviderLi
           const result = (orig as (...a: unknown[]) => AutocompleteResultLike | null).apply(target, args);
           const t = activeTranslator();
           return t ? translateResult(result, t) : result;
+        };
+      }
+
+      if (prop === "trySyncMentionCompletion") {
+        return (...args: unknown[]) => {
+          const result = (orig as (...a: unknown[]) => AutocompleteResultLike | null).apply(target, args);
+          const t = activeTranslator();
+          return t ? translateMentionSnapshot(result, t) : result;
+        };
+      }
+
+      if (prop === "getMentionSuggestions") {
+        return (...args: unknown[]) => {
+          const t = activeTranslator();
+          if (t) {
+            args[4] = wrapPartial<AutocompleteResultLike>(
+              args[4],
+              result => translateMentionSnapshot(result, t) ?? result,
+            );
+          }
+          const out = (
+            orig as (...a: unknown[]) => Promise<AutocompleteResultLike | null> | AutocompleteResultLike | null
+          ).apply(target, args);
+          return t ? translateAsync(out, result => translateMentionSnapshot(result, t)) : out;
+        };
+      }
+
+      if (prop === "trySyncModelMentionCompletion") {
+        return (...args: unknown[]) => {
+          const result = (orig as (...a: unknown[]) => MentionCompletionLike).apply(target, args);
+          const t = activeTranslator();
+          return t ? translateMentionCompletion(result, t) : result;
         };
       }
 
@@ -369,50 +473,6 @@ function registerProvider(ctx: { ui?: UIContextLike } | undefined): void {
     registeredUis.add(ui);
   } catch {
     // Older/newer hosts without this hook: silently skip.
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Factory reset (`/ko factoryreset`)
-// ---------------------------------------------------------------------------
-
-async function runFactoryResetCommand(ctx: HandlerContextLike): Promise<void> {
-  await ensureSettingsData();
-  const ui = ctx.ui;
-  if (!ui || typeof ui.confirm !== "function") return;
-
-  const first = await ui.confirm(
-    "공장 초기화",
-    "모든 설정을 처음 설치 상태(기본값)로 되돌리고, 저장된 데이터(인증 정보·세션 기록·통계·캐시·스킬)를 지웁니다. 설치된 플러그인은 유지됩니다. 되돌릴 수 없습니다. 계속할까요?",
-  );
-  if (!first) return;
-
-  const second = await ui.confirm(
-    "공장 초기화 확인",
-    "정말로 초기화할까요? 완료 후 omp가 종료되며, 다시 실행하면 처음 설치한 것처럼 시작합니다.",
-  );
-  if (!second) return;
-
-  let runFactoryReset: () => Promise<FactoryResetResult>;
-  try {
-    const mod = await import("./ko/factory-reset");
-    runFactoryReset = mod.runFactoryReset;
-  } catch {
-    notifyOn(ctx, "공장 초기화 모듈 사용 불가", "warning");
-    return;
-  }
-
-  const result = await runFactoryReset();
-  let message = `공장 초기화 완료 (설정 ${result.settingsOk}개 · 파일 ${result.filesOk}개 삭제)`;
-  if (result.settingsFailed > 0) message += ` · 실패 설정 ${result.settingsFailed}개`;
-  if (result.filesFailed > 0) message += ` · 실패 파일 ${result.filesFailed}개`;
-  if (result.filesSkipped) message += " · 파일 대상 없음";
-  notifyOn(ctx, message);
-
-  try {
-    ctx.shutdown?.();
-  } catch {
-    // Shutdown is best-effort; the reset itself already happened.
   }
 }
 
@@ -441,7 +501,7 @@ export default function ompI18nKo(pi: ExtensionPiLike): void {
   });
 
   pi.registerCommand("ko", {
-    description: "한국어 UI (on/off/status/reload/factoryreset)",
+    description: "한국어 UI (on/off/status/reload)",
     handler: async (args, ctx) => {
       try {
         const arg = (args ?? "").trim().toLowerCase();
@@ -477,7 +537,8 @@ export default function ompI18nKo(pi: ExtensionPiLike): void {
         }
         if (arg === "reload") {
           const loaded = await reloadTranslator();
-          settingsData = (await loadSettingsData()) ?? settingsData;
+          const nextSettings = await loadSettingsData(true);
+          if (nextSettings) settingsData = nextSettings;
           if (enabled) await refreshSettingsPatch();
           if (!loaded) {
             notifyOn(ctx, "번역 테이블 다시 로드 실패 (이전 번역 유지)", "warning");
@@ -486,11 +547,14 @@ export default function ompI18nKo(pi: ExtensionPiLike): void {
           const settingsCount = Object.keys(settingsData?.settings ?? {}).length;
           const status = settingsPatchStatus();
           const patched = status.registryAvailable ? ` · 설정 문구 ${status.count}개` : "";
-          notifyOn(ctx, `번역 테이블 다시 로드됨 (${loaded.size}개) · 설정 번역 ${settingsCount}개${patched}`);
-          return;
-        }
-        if (arg === "factoryreset") {
-          await runFactoryResetCommand(ctx);
+          const settingsNote = nextSettings
+            ? ` · 설정 번역 ${settingsCount}개`
+            : " · 설정 번역 유지 (로드 실패)";
+          notifyOn(
+            ctx,
+            `번역 테이블 다시 로드됨 (${loaded.size}개)${settingsNote}${patched}`,
+            nextSettings ? undefined : "warning",
+          );
           return;
         }
         if (arg && arg !== "toggle") {

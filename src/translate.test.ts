@@ -48,6 +48,15 @@ describe("label + state tier", () => {
     expect(t.translateState("hosting (2 guests)")).toBe("호스팅 중 (게스트 2명)");
     expect(t.translateState("active (fix the bug)")).toBe("진행 중 (fix the bug)");
   });
+
+  test("mention row states", () => {
+    expect(t.translateState("commit")).toBe("커밋");
+    expect(t.translateState("tag")).toBe("태그");
+    expect(t.translateState("dirty")).toBe("수정됨");
+    expect(t.translateState("recent")).toBe("최근");
+    expect(t.translateState("dir")).toBe("폴더");
+    expect(t.translateState("closed")).toBe("닫힘");
+  });
 });
 
 describe("composed hint text", () => {
@@ -116,6 +125,31 @@ describe("item translation", () => {
     const item = { value: "src/index.ts", label: "index.ts" };
     expect(t.translateItem(item)).toEqual(item);
   });
+
+  test("translates a nested picker row", () => {
+    const out = t.translateItem({
+      label: "main",
+      pickerItem: { id: "row", label: "main", detail: "branch", facts: { right: "commit" } },
+    });
+    expect(out.pickerItem?.detail).toBe("브랜치");
+    expect((out.pickerItem?.facts as any)?.right).toBe("커밋");
+  });
+});
+
+describe("picker rows", () => {
+  test("translates detail and facts, keeps identifiers", () => {
+    const picker = t.translatePickerItem({
+      id: "vcs:branch:main",
+      label: "main",
+      detail: "current branch",
+      facts: { right: "commit", meta: "HEAD" },
+      badges: [{ text: "closed" }, { text: "HEAD" }],
+    });
+    expect(picker.label).toBe("main");
+    expect(picker.detail).toBe("현재 브랜치");
+    expect(picker.facts).toEqual({ right: "커밋", meta: "HEAD" });
+    expect(picker.badges).toEqual([{ text: "닫힘" }, { text: "HEAD" }]);
+  });
 });
 
 describe("text patterns (key-hint bearing descriptions)", () => {
@@ -178,6 +212,18 @@ describe("omp 19.4.3 additions", () => {
     expect(t.translateText("Ultrafast: on")).toBe("울트라패스트(ultrafast): 켜짐");
     expect(t.translateText("Scheduled: 2")).toBe("예약(schedule): 2개");
     expect(t.translateText("Compact: context 40% used")).toBe("압축(compact): 컨텍스트(context) 40% 사용됨");
+  });
+});
+
+describe("omp 19.4.4 mention/action static strings", () => {
+  test("exact entries", () => {
+    expect(t.translateText("GitHub pull request")).toBe("GitHub 풀 리퀘스트");
+    expect(t.translateText("GitHub issue")).toBe("GitHub 이슈");
+    expect(t.translateText("Current message")).toBe("현재 메시지");
+    expect(t.translateText("current branch")).toBe("현재 브랜치");
+    expect(t.translateText("branch")).toBe("브랜치");
+    expect(t.translateText("tag")).toBe("태그");
+    expect(t.translateText("peer session")).toBe("피어 세션");
   });
 });
 

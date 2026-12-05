@@ -59,7 +59,7 @@
     "options": {
       "default": {
         "label": "기본",
-        "description": "레거시 예비 기반 임계값"
+        "description": "창 크기에서 예비분을 뺀 값, 최대 690K 토큰"
       },
       "10": {
         "description": "매우 이른 유지보수"
@@ -270,7 +270,7 @@
   },
   "snapcompact.shape": {
     "label": "Snapcompact 프레임",
-    "description": "Snapcompact이 텍스트를 인쇄하는 프레임 모양(압축 아카이브·인라인 이미징). 자동=현재 모델에 맞춘 모양.",
+    "description": "Snapcompact이 텍스트를 인쇄하는 프레임 모양(압축 아카이브·인라인 이미징). 자동=현재 모델에 맞춘 모양. 이미징에는 텍스트를 덮는 폰트 하나가 필요.",
     "options": {
       "auto": {
         "label": "자동",
@@ -340,9 +340,9 @@
         "label": "문서 8on16, 문장 색조 + 기능어 흐림",
         "description": "2단 문서 레이아웃, 문장 색조 잉크, 기능어는 회색 흐림."
       },
-      "silver16-bw": {
-        "label": "Silver 16, CJK",
-        "description": "CJK 등 비라틴 텍스트용 16px 그리드에 내장 Silver 트루타입 폰트."
+      "cjk16-bw": {
+        "label": "CJK 16x22, 검정",
+        "description": "16px 폭 셀에 행간 추가. 각 넓은 문자는 셀 하나 사용."
       }
     }
   },

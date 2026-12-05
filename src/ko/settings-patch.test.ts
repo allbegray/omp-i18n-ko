@@ -1,7 +1,4 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import {
   annotateValueLabel,
   applySettingsPatch,
@@ -11,7 +8,6 @@ import {
   settingsPatchStatus,
   type SettingsKoData,
 } from "./settings-patch";
-import { factoryWipeTargets, runFactoryReset, runFactoryWipe } from "./factory-reset";
 
 type AnyRecord = Record<string, any>;
 
@@ -101,6 +97,39 @@ describe("applySettingsPatch", () => {
     restoreSettingsPatch();
     expect(ui.description).toBe("dynamic description 1");
     expect(calls).toBe(1);
+  });
+
+  test("patches ui.warning only when a ko warning exists; restore brings the original back", () => {
+    const warnedUi: AnyRecord = {
+      tab: "model",
+      label: "External Thinking",
+      warning: "At your own risk: providers have flagged this request shape as abuse",
+    };
+    const unwarnedUi: AnyRecord = {
+      tab: "model",
+      label: "Other",
+      warning: "keep this warning",
+    };
+    installRegistry([fakeSetting("externalThinking", warnedUi), fakeSetting("other.setting", unwarnedUi)]);
+
+    const count = applySettingsPatch({
+      settings: {
+        externalThinking: {
+          warning: "주의: 제공자가 이 요청 형태를 남용으로 표시하며 계정 제재로 이어질 수 있음",
+        },
+        "other.setting": { label: "다른 설정" },
+      },
+    });
+    // warning 1 + other label 1
+    expect(count).toBe(2);
+    expect(warnedUi.warning).toBe(
+      "주의: 제공자가 이 요청 형태를 남용으로 표시하며 계정 제재로 이어질 수 있음",
+    );
+    expect(unwarnedUi.warning).toBe("keep this warning");
+
+    restoreSettingsPatch();
+    expect(warnedUi.warning).toBe("At your own risk: providers have flagged this request shape as abuse");
+    expect(unwarnedUi.warning).toBe("keep this warning");
   });
 
   test("synthesizes enum options from enumValues; restore deletes the property", () => {
@@ -279,6 +308,25 @@ describe("applySettingsPatch", () => {
     expect(themeUi.label).toBe("Theme");
   });
 
+  test("parenthetical English group gets one English parenthetical", () => {
+    const tabGroups = { context: ["Rules (TTSR)", "General"] };
+    provideTabGroups(tabGroups);
+    const rulesUi: AnyRecord = { tab: "context", group: "Rules (TTSR)", label: "Rules", description: "d" };
+    installRegistry([fakeSetting("rules.enabled", rulesUi)]);
+
+    applySettingsPatch({
+      settings: { "rules.enabled": { label: "규칙" } },
+      groups: { "Rules (TTSR)": "규칙" },
+    });
+    expect(rulesUi.group).toBe("규칙 (Rules (TTSR))");
+    expect(tabGroups.context[0]).toBe("규칙 (Rules (TTSR))");
+    expect(rulesUi.group).not.toContain("(TTSR) (Rules");
+
+    restoreSettingsPatch();
+    expect(rulesUi.group).toBe("Rules (TTSR)");
+    expect(tabGroups.context[0]).toBe("Rules (TTSR)");
+  });
+
   test("identity translation keeps the plain English section name, no duplicated parens", () => {
     const tabGroups = { shell: ["Bash", "Eval & Runtimes"] };
     provideTabGroups(tabGroups);
@@ -295,96 +343,5 @@ describe("applySettingsPatch", () => {
     restoreSettingsPatch();
     expect(bashUi.group).toBe("Bash");
     expect(tabGroups.shell[0]).toBe("Bash");
-  });
-});
-
-describe("factory wipe", () => {
-  test("factoryWipeTargets guards reject unusable agent dirs", () => {
-    expect(factoryWipeTargets({})).toEqual([]);
-    expect(factoryWipeTargets({ agentDir: "/" })).toEqual([]);
-    expect(factoryWipeTargets({ agentDir: process.env.HOME ?? "" })).toEqual([]);
-    expect(factoryWipeTargets({ agentDir: join(tmpdir(), "notagent") })).toEqual([]);
-    expect(factoryWipeTargets({ agentDir: "relative/agent" })).toEqual([]);
-  });
-
-  test("factoryWipeTargets lists data targets and excludes plugins and user code dirs", () => {
-    const root = mkdtempSync(join(tmpdir(), "omp-factory-targets-"));
-    try {
-      const agentDir = join(root, "agent");
-      const statsDb = join(root, "stats.db");
-      const pluginsSibling = join(root, "plugins");
-      const input = { agentDir, statsDbPath: statsDb, pluginsDir: pluginsSibling } as any;
-      const targets = factoryWipeTargets(input);
-      expect(targets).toContain(join(agentDir, "config.yml"));
-      expect(targets).toContain(join(agentDir, "agent.db"));
-      expect(targets).toContain(join(agentDir, "agent.db-wal"));
-      expect(targets).toContain(join(agentDir, "sessions"));
-      expect(targets).toContain(join(agentDir, "cache"));
-      expect(targets).toContain(join(agentDir, "skills"));
-      expect(targets).toContain(join(agentDir, "managed-skills"));
-      expect(targets).toContain(statsDb);
-      expect(targets).toContain(statsDb + "-shm");
-      expect(targets).not.toContain(pluginsSibling);
-      expect(targets).not.toContain(join(agentDir, "plugins"));
-      expect(targets).not.toContain(join(agentDir, "extensions"));
-      expect(targets).not.toContain(join(agentDir, "commands"));
-      expect(targets).not.toContain(join(agentDir, "themes"));
-      for (const target of targets) expect(target.includes("/plugins/")).toBe(false);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
-
-  test("runFactoryWipe removes existing targets, skips missing ones, never throws", () => {
-    const root = mkdtempSync(join(tmpdir(), "omp-factory-wipe-"));
-    try {
-      const agentDir = join(root, "agent");
-      mkdirSync(join(agentDir, "sessions", "sub"), { recursive: true });
-      writeFileSync(join(agentDir, "config.yml"), "x");
-      writeFileSync(join(agentDir, "sessions", "sub", "file.txt"), "x");
-      const result = runFactoryWipe([
-        join(agentDir, "config.yml"),
-        join(agentDir, "sessions"),
-        join(agentDir, "missing.db"),
-      ]);
-      expect(result).toEqual({ ok: 2, failed: 0 });
-      expect(existsSync(join(agentDir, "config.yml"))).toBe(false);
-      expect(existsSync(join(agentDir, "sessions"))).toBe(false);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
-
-  test("runFactoryReset unsets every setting and wipes files (injected host modules)", async () => {
-    const root = mkdtempSync(join(tmpdir(), "omp-factory-reset-"));
-    try {
-      const agentDir = join(root, "agent");
-      mkdirSync(agentDir, { recursive: true });
-      writeFileSync(join(agentDir, "config.yml"), "x");
-      const unsetIds: string[] = [];
-      const handles: AnyRecord[] = ["a.b", "c.d"].map(id => ({
-        id,
-        unset: (_scope: unknown) => {
-          unsetIds.push(id);
-        },
-      }));
-      const result = await runFactoryReset({
-        registryMod: {
-          all: () => handles,
-          lookup: (id: string) => handles.find(h => h.id === id),
-        },
-        settingsMod: { settings: { getAgentDir: () => agentDir } },
-        dirsMod: { getAgentDir: () => agentDir },
-      });
-      expect(unsetIds).toEqual(["a.b", "c.d"]);
-      expect(result.settingsOk).toBe(2);
-      expect(result.settingsFailed).toBe(0);
-      expect(result.filesOk).toBe(1);
-      expect(result.filesFailed).toBe(0);
-      expect(result.filesSkipped).toBe(false);
-      expect(existsSync(join(agentDir, "config.yml"))).toBe(false);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
   });
 });

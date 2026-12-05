@@ -19,7 +19,8 @@
   ],
   "omp": {
     "extensions": [
-      "./src/index.ts"
+      "./src/index.ts",
+      "./src/settings-entry.ts"
     ]
   },
   "scripts": {

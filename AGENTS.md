@@ -1,6 +1,13 @@
 # AGENTS.md
 
-omp(oh-my-pi)용 한국어 UI 언어팩 확장(`omp-i18n-ko`). omp 공식 확장 API만 사용한다. 최우선 불변식: CLI를 절대 깨뜨리지 않는다. 모든 실패 경로는 영어 원문으로 폴백한다.
+omp(oh-my-pi)용 한국어 UI 언어팩 확장(`omp-i18n-ko`). omp 공식 확장 API를 기본으로 사용한다(레지스트리 데이터 패치 예외 1건은 아래 참조). 최우선 불변식: CLI를 절대 깨뜨리지 않는다. 모든 실패 경로는 영어 원문으로 폴백한다.
+
+## 설계 원칙: omp 우선
+
+- omp 버전업이 잦으므로 우리 설계가 아니라 omp 최신 버전의 구조와 기능에 맞춘다.
+- omp가 제공하는 기능(설정 화면·편집기·미리보기·플러그인 페이지 등)을 우리 구현으로 대체하면서 잃는 일이 없어야 한다. 잃게 되는 설계라면 설계를 바꾼다.
+- 호스트 내부 구조(모듈 경로, 레지스트리 형태, 설정 화면 방식)가 바뀌면 과거 DECISIONS에 얽매이지 말고 최신 omp 기준으로 개정한다.
+- 판단이 갈리면 "omp 최신 버전에서 그대로 동작하는가"를 기준으로 삼고, 검증은 실제 최신 omp 부팅/TUI로 한다.
 
 ## 명령
 
@@ -12,15 +19,18 @@ bun test -t "omp 19.4.3 additions"        # 이름 필터
 
 lint·typecheck·빌드 단계 없음. TypeScript를 bun/omp가 직접 실행한다. 새로 추가하지 않는다.
 
-동작 확인: 실제 omp 세션에서 `/ko status`. 화면 없이 확장 로드만 확인하려면 `omp --mode rpc --no-ui` 부팅 후 카탈로그에 `"name":"ko"` 포함 + `extension_error` 0을 확인한다. 설정 패널은 대화형 TUI에서만 동작한다(`ctx.mode === 'tui'`).
+동작 확인: 실제 omp 세션에서 `/ko status`. 화면 없이 확장 로드만 확인하려면 `omp --mode rpc --no-ui` 부팅 후 카탈로그에 `"name":"ko"` 포함 + `extension_error` 0을 확인한다. 설정 문구 패치는 내장 `/settings` 화면에서 확인한다(대화형 TUI).
 
 ## 구조
 
-- `src/index.ts`: 확장 진입점(`package.json` → `omp.extensions`). `/ko`(toggle|on|off|status|reload|settings, 기본 ON)를 등록한다. `/settings` 입력은 한국어 패널로 리다이렉트한다(패널 준비 + TUI일 때만). 패널 모듈은 동적 임포트로 lazy 로드한다(호스트 경로 제거 시 패널만 격리, 슬래시 번역 유지).
+- `src/index.ts`: 주 확장 진입점(호스트 리터럴 없음; `package.json` → `omp.extensions` 첫 항목). `/ko`(toggle|on|off|status|reload|factoryreset, 기본 ON)를 등록한다. 세션 시작 시 번역 로드 + 설정 패치 적용, `/ko off` 시 패치 복원. 공장 초기화 모듈은 핸들러에서 동적 임포트한다.
+- `src/settings-entry.ts`: 격리된 제2 진입점. 정적 호스트 리터럴은 이 파일 하나뿐이다(`config/registry`의 `all`). 공유 상태에 레지스트리를 공급하고, 함수 내 동적 임포트로 `TAB_GROUPS`도 공급한다. 로드 실패해도 주 진입점은 유지된다(슬래시 번역 격리).
+- `src/ko/settings-patch.ts`: 레지스트리 `ui` 문자열의 디스크립터 패치/복원 엔진 + `Symbol.for` 공유 상태. 호스트 리터럴 없음.
+- `src/ko/factory-reset.ts`: 공장 초기화(전체 설정 unset + 데이터 파일 wipe). 호스트 접근은 함수 내 동적 임포트만 사용하고 모듈 최상위에는 호스트 리터럴이 없다.
 - `src/translations.json` + `src/translate.ts`: 슬래시 메뉴 번역 테이블. 매칭: `exact` / `labels` / `state`·`statePatterns` / `suffixes`. 전부 전체 문자열 매칭, 부분 치환 없음.
-- 한국어 설정 패널: `src/ko/settings-panel.ts`의 자체 `ExtensionRows` 패널(호스트 설정 레지스트리 기반, `ctx.ui.custom`). 번역 데이터는 `src/ko-data/*.json`, 표시 폭 계산은 `src/ko/line-translate.ts`.
+- 설정 번역 데이터: `src/ko-data/*.json`(설정 518개). `chrome.json`의 `groups` 쌍(63개)은 섹션 이름 번역에 쓰이며 나머지 절은 미사용이다.
 
-`translations.json`을 수정한 뒤 omp에서 `/ko reload`: translator를 디스크에서 다시 읽는다(파싱 실패 시 이전 번역 유지). 리빌드 없음.
+`translations.json`을 수정한 뒤 omp에서 `/ko reload`: translator와 ko-data를 디스크에서 다시 읽고 켜져 있으면 패치를 새 데이터로 재적용한다(파싱 실패 시 이전 번역·패치 유지). 리빌드 없음.
 
 ## 자주 틀리는 규칙
 
@@ -34,7 +44,7 @@ lint·typecheck·빌드 단계 없음. TypeScript를 bun/omp가 직접 실행한
 
 ## 참조 소스
 
-- 공식 확장 API만 사용. dist 패치·포크·호스트 내부 몽키패치 금지.
+- 공식 확장 API만 사용한다. 예외는 `src/settings-entry.ts`의 문서화된 `config/registry` 서브패스 import와 함수 내 동적 임포트 `config/settings-defs`(`TAB_GROUPS`)뿐이다: 이 `all()`을 받아 `src/ko/settings-patch.ts`가 레지스트리 `ui` 문자열을 메모리에서 디스크립터 패치하고 `/ko off` 시 복원한다(DECISIONS D21·D22). 이 외의 호스트 내부 변경과 dist 패치·포크는 금지한다.
 - 기준 설치: omp 19.4.4(`~/.bun/bin/omp`). 전역 `node_modules`는 낡은 18.x이므로 호스트 소스 기준은 npm 타르볼 `npm pack @oh-my-pi/pi-coding-agent@19.4.4`의 `src/`(tmp 스크래치에 추출)다. API 형태는 여기서 확인한다.
 - `DECISIONS.md`가 결정 기록: 설계를 바꾸기 전에 읽고 새 결정은 항목으로 추가한다.
 - 문서(README·CHANGELOG·DECISIONS)는 한국어로 쓴다.

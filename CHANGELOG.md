@@ -2,7 +2,7 @@
 
 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/) 형식을 따르며 [유의적 버전](https://semver.org/lang/ko/)을 사용합니다.
 
-## [Unreleased] — 2026-12-05
+## [0.1.6] — 2026-12-05
 
 omp 19.4.4 대응 수정. 기준: **omp v19.4.4**.
 
